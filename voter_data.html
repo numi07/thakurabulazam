@@ -9,8 +9,8 @@
     <meta name="apple-mobile-web-app-title" content="ভোটার তথ্য">
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/u/0/d/1jq1UKGgGVd7lzK9MzArFQO9O40xKYdQJ">
     
-    <!-- PWA Optimized Web App Manifest -->
-    <link rel="manifest" href='data:application/manifest+json;utf-8,{"name":"পহরডাঙ্গা ইউনিয়ন ভোটার সেবা","short_name":"ভোটার তথ্য","start_url":"https://thakurabulazam.pro.bd/voter_data","display":"standalone","background_color":"#0f4c3a","theme_color":"#0f4c3a","orientation":"portrait","icons":[{"src":"https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz","sizes":"192x192","type":"image/png"},{"src":"https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz","sizes":"512x512","type":"image/png"}]}'>
+    <!-- Exact URL Bound PWA Web App Manifest -->
+    <link rel="manifest" href='data:application/manifest+json;utf-8,{"id":"https://thakurabulazam.pro.bd/voter_data","name":"পহরডাঙ্গা ইউনিয়ন ভোটার সেবা","short_name":"ভোটার তথ্য","start_url":"https://thakurabulazam.pro.bd/voter_data","scope":"https://thakurabulazam.pro.bd/","display":"standalone","background_color":"#0f4c3a","theme_color":"#0f4c3a","orientation":"portrait","icons":[{"src":"https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}'>
 
     <title>ভোটার তথ্য - পহরডাঙ্গা ইউনিয়ন</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -21,7 +21,6 @@
         body { font-family: 'Noto Serif Bengali', sans-serif; background-color: #0f4c3a; user-select: none; margin: 0; padding: 0; }
         .main-container { background: linear-gradient(180deg, #093427 0%, #0f4c3a 40%, #166534 100%); min-height: 100vh; }
         
-        /* Modern Glass Card */
         .glass-card { 
             background: rgba(255, 255, 255, 0.98); 
             backdrop-filter: blur(12px); 
@@ -30,7 +29,6 @@
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
         }
 
-        /* Mobile Form Input */
         .input-style { 
             border: 1.5px solid #cbd5e1; 
             border-radius: 12px; 
@@ -47,7 +45,6 @@
             box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); 
         }
 
-        /* Search & Action Buttons */
         .btn-search { 
             background: linear-gradient(135deg, #059669 0%, #047857 100%); 
             color: white; 
@@ -60,7 +57,6 @@
         }
         .btn-search:active { transform: scale(0.98); }
         
-        /* Voter Card Styling */
         .voter-card {
             background: #ffffff;
             border-radius: 16px;
@@ -120,9 +116,9 @@
                     <span class="font-bold text-sm tracking-wide">১০নং পহরডাঙ্গা ইউনিয়ন</span>
                 </div>
                 <div class="flex items-center gap-2 text-sm">
-                    <!-- Always functional Install App Button -->
-                    <button onclick="triggerAppInstall()" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-black py-1.5 px-3 rounded-full text-xs shadow-md flex items-center gap-1 transition-transform active:scale-95 border border-amber-300">
-                        <span>📲</span> অ্যাপ ইনস্টল
+                    <!-- Direct Install Button -->
+                    <button id="directInstallBtn" onclick="installNow()" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-black py-1.5 px-3.5 rounded-full text-xs shadow-md flex items-center gap-1.5 transition-transform active:scale-95 border border-amber-300">
+                        <span>📲</span> <span>ইনস্টল করুন</span>
                     </button>
                     <button class="hover:text-green-300 text-xs md:text-sm px-1.5 py-1" onclick="resetAndHome()">অনুসন্ধান</button>
                     <a href="index.html" class="hover:text-green-300 text-xs md:text-sm px-1.5 py-1">হোম</a>
@@ -133,7 +129,6 @@
         <main class="container mx-auto px-3 max-w-5xl">
             <!-- Search Page -->
             <div id="searchPage" class="page-state">
-                <!-- Candidate Banner -->
                 <div class="bg-[#052e21] rounded-2xl md:rounded-3xl p-4 md:p-5 mb-5 flex flex-col md:flex-row items-center justify-between border border-white/20 shadow-2xl relative overflow-hidden">
                     <div class="flex items-center gap-3.5 z-10">
                         <div class="w-16 h-16 md:w-20 md:h-20 bg-white rounded-full border-2 md:border-4 border-green-400 overflow-hidden shadow-md flex-shrink-0">
@@ -150,7 +145,6 @@
                     </div>
                 </div>
 
-                <!-- Page Header & Live Clock -->
                 <div class="text-center text-white mb-4">
                     <div class="inline-flex justify-center items-center mb-2 px-1 no-print">
                         <div class="relative overflow-hidden flex gap-2 items-center bg-white/10 backdrop-blur-md py-1 px-4 rounded-full border border-white/20 shadow-sm">
@@ -174,7 +168,7 @@
                     </div>
                 </div>
 
-                <!-- Mobile-Optimized Modern Search Form Card -->
+                <!-- Modern Mobile Search Form -->
                 <div class="glass-card p-4 md:p-6 mb-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" onkeypress="if(event.key==='Enter') searchVoter()">
                         <div class="col-span-1 sm:col-span-2 lg:col-span-1">
@@ -214,7 +208,6 @@
                         </div>
                     </div>
 
-                    <!-- Action Buttons -->
                     <div class="grid grid-cols-3 sm:flex sm:justify-end gap-2.5 mt-4 pt-3 border-t border-slate-100">
                         <button onclick="resetInputs()" class="col-span-1 sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all active:scale-95">
                             ✕ মুছুন
@@ -237,12 +230,11 @@
                         <div id="resultCount" class="bg-white/95 px-3.5 py-1.5 rounded-xl font-bold text-xs md:text-sm text-green-900 shadow-sm border border-emerald-100"></div>
                     </div>
                     
-                    <!-- Search Results Grid -->
                     <div id="resultsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
                 </div>
             </div>
 
-            <!-- Voter Slip View Page -->
+            <!-- Slip Page -->
             <div id="slipPage" class="page-state hidden">
                 <div class="flex flex-col items-center">
                     <div class="flex gap-2 mb-4 no-print">
@@ -251,11 +243,10 @@
                         <button onclick="downloadSlip()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold shadow text-xs transition-all">📥 ডাউনলোড</button>
                     </div>
                     
-                    <!-- Downloadable Slip Card -->
                     <div id="downloadableSlip" class="w-full max-w-[390px] bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
                         <div class="bg-[#064e3b] p-4 text-white">
                             <div class="flex items-center gap-3">
-                                <div class="w-13 h-13 w-12 h-12 bg-white rounded-full overflow-hidden border-2 border-green-400 flex-shrink-0">
+                                <div class="w-12 h-12 bg-white rounded-full overflow-hidden border-2 border-green-400 flex-shrink-0">
                                     <img src="https://lh3.googleusercontent.com/d/1HOkLWo1TpFYIidO9b1z_4FOimRrigg8A" class="w-full h-full object-cover">
                                 </div>
                                 <div class="text-left flex-1">
@@ -298,38 +289,37 @@
         </main>
     </div>
 
-    <!-- PWA Install Guide Modal (Shows when standard install prompt is not supported or directly invoked) -->
+    <!-- Fallback Modal only if Browser blocks prompt -->
     <div id="pwaModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[99999] flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl relative">
-            <button onclick="closePwaModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+            <button onclick="document.getElementById('pwaModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
             <div class="w-14 h-14 bg-green-100 text-green-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-inner">
                 📱
             </div>
-            <h3 class="text-lg font-black text-slate-800 mb-1">ফোনে অ্যাপ ইনস্টল করুন</h3>
+            <h3 class="text-lg font-black text-slate-800 mb-1">অ্যাপ ইনস্টল নির্দেশিকা</h3>
             <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-                সহজেই ১ ক্লিকে ব্যবহার করতে নিচের সহজ ধাপ অনুসরণ করে হোমস্ক্রিনে যুক্ত করুন:
+                আপনার ব্রাউজার থেকে সরাসরি ইনস্টল করতে নিচের সহজ ধাপ অনুসরণ করুন:
             </p>
 
             <div class="text-left bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs space-y-2 mb-4 text-slate-700 font-medium">
                 <div class="flex items-start gap-2">
                     <span class="bg-green-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">১</span>
-                    <span>ব্রাউজারের উপরে ডানদিকের <b>থ্রি-ডট মেনু (⋮)</b> অথবা <b>শেয়ার (Share)</b> বাটনে চাপ দিন।</span>
+                    <span>ব্রাউজারের উপরে ডানদিকের <b>থ্রি-ডট (⋮)</b> অথবা নিচের <b>Share</b> বাটনে চাপ দিন।</span>
                 </div>
                 <div class="flex items-start gap-2">
                     <span class="bg-green-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">২</span>
-                    <span>তালিকা থেকে <b>"Add to Home screen"</b> বা <b>"Install App"</b> সিলেক্ট করুন।</span>
+                    <span>তালিকা থেকে <b>"Install App"</b> বা <b>"Add to Home screen"</b> নির্বাচন করুন।</span>
                 </div>
             </div>
 
-            <button onclick="closePwaModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm shadow">
+            <button onclick="document.getElementById('pwaModal').classList.add('hidden')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm shadow">
                 বুঝেছি
             </button>
         </div>
     </div>
 
-    <!-- Fixed Footer -->
     <footer class="fixed-footer-glass no-print">
-        <div class="footer-content">
+        <div class="footer-content text-xs">
             সৌজন্যে: ঠাকুর আবুল আজম "স্মার্ট পহরডাঙ্গার স্মার্ট সেবা আপনার দোরগোড়ায়" 
             <br>
             <strong>কারিগরি সহায়তায়: </strong>
@@ -340,7 +330,55 @@
     <script>
         const BACKEND_API = "/api/voter_data";
 
-        // ================= In-Memory Instant Caching =================
+        // ================= DIRECT PWA INSTALL SCRIPT =================
+        let installPromptEvent = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent Chrome mini-infobar from appearing on mobile
+            e.preventDefault();
+            installPromptEvent = e;
+        });
+
+        async function installNow() {
+            if (installPromptEvent) {
+                // Triggers native browser install sheet directly
+                installPromptEvent.prompt();
+                const choiceResult = await installPromptEvent.userChoice;
+                if (choiceResult.outcome === 'accepted') {
+                    installPromptEvent = null;
+                }
+            } else {
+                // If browser already installed or blocks auto-prompt, show helper
+                document.getElementById('pwaModal').classList.remove('hidden');
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            installPromptEvent = null;
+            const btn = document.getElementById('directInstallBtn');
+            if (btn) {
+                btn.innerHTML = '<span>✅</span> <span>ইনস্টল সফল</span>';
+                btn.classList.replace('from-amber-400', 'from-emerald-400');
+                btn.classList.replace('to-amber-500', 'to-emerald-500');
+            }
+        });
+
+        // Register active service worker inline
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                    });
+                `;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+            });
+        }
+
+        // ================= ULTRA FAST SEARCH LOGIC =================
         const voterDataCache = new Map();
         const normalizedCache = new Map();
         let abortController = null;
@@ -370,7 +408,6 @@
             return votingCenters[w] || "কেন্দ্র নির্ধারিত হয়নি";
         }
 
-        // Fast Universal Normalizer
         function universalNormalize(text) {
             if (!text) return "";
             if (normalizedCache.has(text)) return normalizedCache.get(text);
@@ -392,7 +429,6 @@
             return str;
         }
 
-        // Fast Search with Local Cache
         async function searchVoter() {
             const rawQuery = document.getElementById('searchInput').value.trim();
             const w = document.getElementById('wardFilter').value;
@@ -407,7 +443,7 @@
             const loader = document.getElementById('loader');
             const btnText = document.getElementById('btnText');
             loader.classList.remove('hidden');
-            btnText.innerText = "লোড হচ্ছে...";
+            btnText.innerText = "খোঁজা হচ্ছে...";
 
             if (abortController) abortController.abort();
             abortController = new AbortController();
@@ -416,7 +452,6 @@
 
             try {
                 let data;
-                // If already in memory, instant search (0ms)
                 if (voterDataCache.has(cacheKey)) {
                     data = voterDataCache.get(cacheKey);
                 } else {
@@ -425,7 +460,6 @@
                     });
                     data = await response.json();
 
-                    // Pre-index strings on array items
                     for (let i = 0; i < data.length; i++) {
                         const item = data[i];
                         item._nName = universalNormalize(item.name);
@@ -463,7 +497,7 @@
 
             } catch (e) {
                 if (e.name !== 'AbortError') {
-                    alert("সার্ভারের সাথে সংযোগ পাওয়া যায়নি! পুনরায় চেষ্টা করুন।");
+                    alert("নেটওয়ার্ক সমস্যা বা তথ্য পাওয়া যায়নি!");
                 }
             } finally {
                 loader.classList.add('hidden');
@@ -471,7 +505,6 @@
             }
         }
 
-        // Render Results with High Performance
         function renderResults(data) {
             const list = document.getElementById('resultsList');
             list.innerHTML = "";
@@ -585,31 +618,6 @@
 
         setInterval(updateLiveTime, 1000);
         updateLiveTime();
-
-        // ================== PWA APP INSTALL TRIGGER ==================
-        let pwaPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            pwaPrompt = e;
-        });
-
-        function triggerAppInstall() {
-            if (pwaPrompt) {
-                pwaPrompt.prompt();
-                pwaPrompt.userChoice.then((result) => {
-                    if (result.outcome === 'accepted') {
-                        pwaPrompt = null;
-                    }
-                });
-            } else {
-                // If standard prompt not supported or already installed, open guide modal
-                document.getElementById('pwaModal').classList.remove('hidden');
-            }
-        }
-
-        function closePwaModal() {
-            document.getElementById('pwaModal').classList.add('hidden');
-        }
     </script>
 </body>
 </html>
