@@ -1,0 +1,25 @@
+{
+  "id": "https://thakurabulazam.pro.bd/voter_data",
+  "name": "পহরডাঙ্গা ইউনিয়ন ভোটার সেবা",
+  "short_name": "ভোটার তথ্য",
+  "start_url": "https://thakurabulazam.pro.bd/voter_data",
+  "scope": "https://thakurabulazam.pro.bd/",
+  "display": "standalone",
+  "background_color": "#0f4c3a",
+  "theme_color": "#0f4c3a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
