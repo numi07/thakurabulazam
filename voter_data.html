@@ -9,8 +9,8 @@
     <meta name="apple-mobile-web-app-title" content="ভোটার তথ্য">
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/u/0/d/1jq1UKGgGVd7lzK9MzArFQO9O40xKYdQJ">
     
-    <!-- Exact URL Bound PWA Web App Manifest -->
-    <link rel="manifest" href='data:application/manifest+json;utf-8,{"id":"https://thakurabulazam.pro.bd/voter_data","name":"পহরডাঙ্গা ইউনিয়ন ভোটার সেবা","short_name":"ভোটার তথ্য","start_url":"https://thakurabulazam.pro.bd/voter_data","scope":"https://thakurabulazam.pro.bd/","display":"standalone","background_color":"#0f4c3a","theme_color":"#0f4c3a","orientation":"portrait","icons":[{"src":"https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}'>
+    <!-- PWA Web App Manifest -->
+    <link rel="manifest" href="/manifest.json">
 
     <title>ভোটার তথ্য - পহরডাঙ্গা ইউনিয়ন</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -96,11 +96,12 @@
             display: flex; justify-content: center; align-items: center; text-align: center;
         }
 
-        @keyframes shine {
-            0% { transform: translateX(-100%) skewX(-15deg); }
-            100% { transform: translateX(200%) skewX(-15deg); }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
         }
-        .animate-shine-effect { animation: shine 3s infinite linear; }
+        .install-pulse { animation: pulse-ring 2s infinite; }
 
         @media print { .no-print { display: none !important; } body { background: white; } }
     </style>
@@ -108,7 +109,7 @@
 <body oncontextmenu="return false;">
 
     <div class="main-container pb-28">
-        <!-- Top Sticky Navbar -->
+        <!-- Top Navbar -->
         <nav class="sticky top-0 z-50 bg-[#073224]/90 backdrop-blur-md py-3 mb-5 no-print border-b border-white/10 shadow-lg">
             <div class="container mx-auto px-4 flex justify-between items-center text-white">
                 <div class="flex items-center gap-2">
@@ -117,7 +118,7 @@
                 </div>
                 <div class="flex items-center gap-2 text-sm">
                     <!-- Direct Install Button -->
-                    <button id="directInstallBtn" onclick="installNow()" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-black py-1.5 px-3.5 rounded-full text-xs shadow-md flex items-center gap-1.5 transition-transform active:scale-95 border border-amber-300">
+                    <button id="directInstallBtn" onclick="installNow()" class="install-pulse bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-black py-1.5 px-3.5 rounded-full text-xs shadow-md flex items-center gap-1.5 transition-transform active:scale-95 border border-amber-300">
                         <span>📲</span> <span>ইনস্টল করুন</span>
                     </button>
                     <button class="hover:text-green-300 text-xs md:text-sm px-1.5 py-1" onclick="resetAndHome()">অনুসন্ধান</button>
@@ -146,14 +147,6 @@
                 </div>
 
                 <div class="text-center text-white mb-4">
-                    <div class="inline-flex justify-center items-center mb-2 px-1 no-print">
-                        <div class="relative overflow-hidden flex gap-2 items-center bg-white/10 backdrop-blur-md py-1 px-4 rounded-full border border-white/20 shadow-sm">
-                            <div class="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shine-effect"></div>
-                            <p class="relative z-10 text-amber-300 text-xs font-bold tracking-wide">
-                                ১০নং পহরডাঙ্গা ইউনিয়ন - <span class="text-white">স্মার্ট সেবা</span>
-                            </p>
-                        </div>
-                    </div>
                     <h2 class="text-xl md:text-2xl font-black tracking-tight">ভোটার তথ্য অনুসন্ধান</h2>
                 </div>
 
@@ -289,37 +282,35 @@
         </main>
     </div>
 
-    <!-- Fallback Modal only if Browser blocks prompt -->
-    <div id="pwaModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[99999] flex items-center justify-center p-4 hidden">
+    <!-- Fallback Modal with Direct Visual Indicator -->
+    <div id="pwaModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[99999] flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl relative">
             <button onclick="document.getElementById('pwaModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
-            <div class="w-14 h-14 bg-green-100 text-green-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-inner">
-                📱
+            <div class="w-14 h-14 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-inner">
+                📲
             </div>
-            <h3 class="text-lg font-black text-slate-800 mb-1">অ্যাপ ইনস্টল নির্দেশিকা</h3>
-            <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-                আপনার ব্রাউজার থেকে সরাসরি ইনস্টল করতে নিচের সহজ ধাপ অনুসরণ করুন:
-            </p>
+            <h3 class="text-base font-black text-slate-800 mb-1">সরাসরি অ্যাপ ইনস্টল করতে:</h3>
+            <p class="text-xs text-slate-600 mb-3">ব্রাউজারের ওপরের ডানদিকের থ্রি-ডট মেনু ব্যবহার করুন:</p>
 
-            <div class="text-left bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs space-y-2 mb-4 text-slate-700 font-medium">
-                <div class="flex items-start gap-2">
-                    <span class="bg-green-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">১</span>
-                    <span>ব্রাউজারের উপরে ডানদিকের <b>থ্রি-ডট (⋮)</b> অথবা নিচের <b>Share</b> বাটনে চাপ দিন।</span>
+            <div class="text-left bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-2 mb-4 text-slate-700 font-medium">
+                <div class="flex items-center gap-2">
+                    <span class="bg-emerald-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-bold flex-shrink-0">১</span>
+                    <span>উপরে ডানদিকের <b>তিন ডট (⋮)</b> আইকনে চাপ দিন।</span>
                 </div>
-                <div class="flex items-start gap-2">
-                    <span class="bg-green-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">২</span>
-                    <span>তালিকা থেকে <b>"Install App"</b> বা <b>"Add to Home screen"</b> নির্বাচন করুন।</span>
+                <div class="flex items-center gap-2">
+                    <span class="bg-emerald-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-bold flex-shrink-0">২</span>
+                    <span><b>"Install App"</b> বা <b>"Add to Home screen"</b> নির্বাচন করুন।</span>
                 </div>
             </div>
 
-            <button onclick="document.getElementById('pwaModal').classList.add('hidden')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm shadow">
-                বুঝেছি
+            <button onclick="document.getElementById('pwaModal').classList.add('hidden')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow">
+                ঠিক আছে
             </button>
         </div>
     </div>
 
     <footer class="fixed-footer-glass no-print">
-        <div class="footer-content text-xs">
+        <div class="footer-content text-xs text-white">
             সৌজন্যে: ঠাকুর আবুল আজম "স্মার্ট পহরডাঙ্গার স্মার্ট সেবা আপনার দোরগোড়ায়" 
             <br>
             <strong>কারিগরি সহায়তায়: </strong>
@@ -330,25 +321,27 @@
     <script>
         const BACKEND_API = "/api/voter_data";
 
-        // ================= DIRECT PWA INSTALL SCRIPT =================
+        // ================= DIRECT PWA INSTALL TRIGGER =================
         let installPromptEvent = null;
 
+        // Catch the native browser install prompt
         window.addEventListener('beforeinstallprompt', (e) => {
-            // Prevent Chrome mini-infobar from appearing on mobile
             e.preventDefault();
             installPromptEvent = e;
+            const btn = document.getElementById('directInstallBtn');
+            if (btn) btn.classList.add('install-pulse');
         });
 
         async function installNow() {
             if (installPromptEvent) {
-                // Triggers native browser install sheet directly
+                // Directly triggers native Android/Chrome Install Sheet
                 installPromptEvent.prompt();
                 const choiceResult = await installPromptEvent.userChoice;
                 if (choiceResult.outcome === 'accepted') {
                     installPromptEvent = null;
                 }
             } else {
-                // If browser already installed or blocks auto-prompt, show helper
+                // If sw.js is missing or browser hasn't fired yet, show helper
                 document.getElementById('pwaModal').classList.remove('hidden');
             }
         }
@@ -357,24 +350,15 @@
             installPromptEvent = null;
             const btn = document.getElementById('directInstallBtn');
             if (btn) {
-                btn.innerHTML = '<span>✅</span> <span>ইনস্টল সফল</span>';
-                btn.classList.replace('from-amber-400', 'from-emerald-400');
-                btn.classList.replace('to-amber-500', 'to-emerald-500');
+                btn.innerHTML = '<span>✅</span> <span>ইনস্টল সম্পন্ন</span>';
+                btn.classList.remove('install-pulse');
             }
         });
 
-        // Register active service worker inline
+        // Register Real Server-level Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                const swCode = `
-                    self.addEventListener('install', (e) => self.skipWaiting());
-                    self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
-                    self.addEventListener('fetch', (e) => {
-                        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-                    });
-                `;
-                const blob = new Blob([swCode], { type: 'application/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
             });
         }
 
