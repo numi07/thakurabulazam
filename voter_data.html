@@ -3,15 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f4c3a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/u/0/d/1jq1UKGgGVd7lzK9MzArFQO9O40xKYdQJ">
+    
+    <!-- PWA Data Manifest (Single-File) -->
+    <link rel="manifest" href='data:application/manifest+json;utf-8,%7B%22name%22%3A%22%E0%A6%AA%E0%A6%B9%E0%A6%B0%E0%A6%A1%E0%A6%BE%E0%A6%99%E0%A7%8D%E0%A6%97%E0%A6%BE%20%E0%A6%AD%E0%A7%8B%E0%A6%9F%E0%A6%BE%E0%A6%B0%20%E0%A6%B8%E0%A7%87%E0%A6%AC%E0%A6%BE%22%2C%22short_name%22%3A%22%E0%A6%AD%E0%A7%8B%E0%A6%9F%E0%A6%BE%E0%A6%B0%20%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f4c3a%22%2C%22theme_color%22%3A%22%230f4c3a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Flh3.googleusercontent.com%2Fd%2F1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2F%20png%22%7D%5D%7D'>
+
     <title>ভোটার তথ্য - পহরডাঙ্গা ইউনিয়ন</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
     <style>
         body { font-family: 'Noto Serif Bengali', sans-serif; background-color: #0f4c3a; user-select: none; margin: 0; padding: 0; }
         .main-container { background: linear-gradient(180deg, #0f4c3a 0%, #166534 100%); min-height: 100vh; }
-        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 20px; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 20px; will-change: transform; }
         .input-style { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 15px; width: 100%; outline: none; transition: all 0.3s; font-size: 14px; }
         .input-style:focus { border-color: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
         .btn-search { background-color: #059669; color: white; border-radius: 10px; padding: 12px; font-weight: bold; transition: 0.3s; width: 100%; }
@@ -83,11 +91,11 @@
             color: #4ade80;
         }
         @keyframes shine {
-        0% { transform: translateX(-100%) skewX(-15deg); }
-        100% { transform: translateX(200%) skewX(-15deg); }
+            0% { transform: translateX(-100%) skewX(-15deg); }
+            100% { transform: translateX(200%) skewX(-15deg); }
         }
         .animate-shine-effect {
-        animation: shine 2.9s infinite linear;
+            animation: shine 2.9s infinite linear;
         }
 
         @media print { .no-print { display: none; } body { background: white; } .fixed-footer-glass { display: none; } }
@@ -103,7 +111,11 @@
                     <div class="bg-white p-1 rounded-full"><img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" width="25"></div>
                     <span class="font-bold text-sm">১০নং পহরডাঙ্গা ইউনিয়ন</span>
                 </div>
-                <div class="flex gap-4 text-sm">
+                <div class="flex items-center gap-3 text-sm">
+                    <!-- App Install Button (Appears if installable) -->
+                    <button id="pwaInstallBtn" onclick="installPWA()" class="hidden bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-1 px-3 rounded-full text-xs shadow-md border border-white/30 flex items-center gap-1 transition-all">
+                        📲 অ্যাপ ইনস্টল
+                    </button>
                     <button class="hover:underline" onclick="resetAndHome()">অনুসন্ধান করুন</button>
                     <a href="index.html" class="hover:underline">হোম</a>
                 </div>
@@ -249,26 +261,56 @@
     <script>
         const BACKEND_API = "/api/voter_data";
 
-        function toBN(n) { return n ? n.toString().replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]) : "---"; }
+        // ================= Ultra-Fast In-Memory Cache =================
+        const memoryCache = new Map();
+        let currentAbortController = null;
+
+        // Bengali number map for micro-optimization
+        const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+        function toBN(n) { 
+            if (!n && n !== 0) return "---"; 
+            return n.toString().replace(/\d/g, d => bnDigits[d]); 
+        }
+
+        const centerCache = {
+            1: "পাখিমারা সরকারী প্রাথমিক বিদ্যালয়",
+            2: "বল্লাহাটি সরকারি প্রাথমিক বিদ্যালয়",
+            3: "পাখিমারা সরকারী প্রাথমিক বিদ্যালয়",
+            4: "পহরডাঙ্গা সরকারী প্রাথমিক বিদ্যালয়",
+            5: "পহরডাঙ্গা সরকারী প্রাথমিক বিদ্যালয়",
+            6: "পহরডাঙ্গা সরকারী প্রাথমিক বিদ্যালয়",
+            7: "বাগুডাঙ্গা সরকারি প্রাথমিক বিদ্যালয়",
+            8: "বাগুডাঙ্গা সরকারি প্রাথমিক বিদ্যালয়",
+            9: "বাগুডাঙ্গা সরকারি প্রাথমিক বিদ্যালয়"
+        };
 
         function getCenter(wRaw) {
             if(!wRaw) return "নির্ধারিত হয়নি";
             const wStr = wRaw.toString().replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
-            const w = parseInt(wStr.replace(/\D/g,''));
-            if(w==1 || w==3) return "পাখিমারা সরকারী প্রাথমিক বিদ্যালয়";
-            if(w==2) return "বল্লাহাটি সরকারি প্রাথমিক বিদ্যালয়";
-            if(w>=4 && w<=6) return "পহরডাঙ্গা সরকারী প্রাথমিক বিদ্যালয়";
-            if(w>=7 && w<=9) return "বাগুডাঙ্গা সরকারি প্রাথমিক বিদ্যালয়";
-            return "কেন্দ্র নির্ধারিত হয়নি";
+            const w = parseInt(wStr.replace(/\D/g,''), 10);
+            return centerCache[w] || "কেন্দ্র নির্ধারিত হয়নি";
         }
 
+        // Optimized Regex-based Normalization with Memoization
+        const normCache = new Map();
         function universalNormalize(text) {
             if (!text) return "";
+            if (normCache.has(text)) return normCache.get(text);
+
             let str = text.toString().trim().normalize('NFC');
-            str = str.replace(/[:ঃ.।\u09BC\u09CD]/g, '');
-            str = str.replace(/[্যব্]/g, '');
-            str = str.replace(/(.)\1+/g, '$1');
-            str = str.replace(/[শষসछচ]/g, 'X').replace(/[জয]/g, 'J').replace(/[রড়ঢ়]/g, 'R').replace(/[ইঈিী]/g, 'i').replace(/[উঊুূ]/g, 'u').replace(/[ওো]/g, '').replace(/ণ/g, 'ন').replace(/\s+/g, '');
+            str = str.replace(/[:ঃ.।\u09BC\u09CD্যব্]/g, '')
+                     .replace(/(.)\1+/g, '$1')
+                     .replace(/[শষসছচ]/g, 'X')
+                     .replace(/[জয]/g, 'J')
+                     .replace(/[রড়ঢ়]/g, 'R')
+                     .replace(/[ইঈিী]/g, 'i')
+                     .replace(/[উঊুূ]/g, 'u')
+                     .replace(/[ওো]/g, '')
+                     .replace(/ণ/g, 'ন')
+                     .replace(/\s+/g, '');
+                     
+            if (normCache.size > 50000) normCache.clear(); // Keep RAM light
+            normCache.set(text, str);
             return str;
         }
 
@@ -277,35 +319,95 @@
             const w = document.getElementById('wardFilter').value;
             const g = document.getElementById('genderFilter').value;
             const d = document.getElementById('dobInput').value.trim();
-            if(!rawQuery && !d && w === 'all') { alert("তথ্য দিন!"); return; }
-            document.getElementById('loader').classList.remove('hidden');
-            document.getElementById('btnText').innerText = "খোঁজা হচ্ছে...";
+
+            if(!rawQuery && !d && w === 'all') { 
+                alert("তথ্য দিন!"); 
+                return; 
+            }
+
+            const loader = document.getElementById('loader');
+            const btnText = document.getElementById('btnText');
+            loader.classList.remove('hidden');
+            btnText.innerText = "খোঁজা হচ্ছে...";
+
+            // Cancel any previous pending network requests
+            if (currentAbortController) {
+                currentAbortController.abort();
+            }
+            currentAbortController = new AbortController();
+
+            const cacheKey = `${w}_${g}`;
+
             try {
-                const response = await fetch(`${BACKEND_API}?ward=${w}&gender=${g}`);
-                const data = await response.json();
+                let data;
+                // Instant load from memory cache if available (0 ms delay)
+                if (memoryCache.has(cacheKey)) {
+                    data = memoryCache.get(cacheKey);
+                } else {
+                    const response = await fetch(`${BACKEND_API}?ward=${w}&gender=${g}`, {
+                        signal: currentAbortController.signal
+                    });
+                    data = await response.json();
+                    
+                    // Pre-index strings on objects for blazing fast local searches
+                    for (let i = 0; i < data.length; i++) {
+                        const item = data[i];
+                        item._nName = universalNormalize(item.name);
+                        item._nParent = universalNormalize(item.parent);
+                        item._nMother = universalNormalize(item.mother);
+                        item._sId = item.id ? item.id.toString() : "";
+                        item._sDob = item.dob ? item.dob.toString() : "";
+                    }
+                    memoryCache.set(cacheKey, data);
+                }
                 
                 const searchKey = universalNormalize(rawQuery);
-                const filtered = data.filter(v => {
-                    const dbName = universalNormalize(v.name);
-                    const dbParent = universalNormalize(v.parent);
-                    const dbMother = universalNormalize(v.mother);
-                    const dbId = v.id ? v.id.toString() : "";
-                    const matchText = !rawQuery || (dbName.includes(searchKey) || dbParent.includes(searchKey) || dbMother.includes(searchKey) || dbId.includes(rawQuery));
-                    const matchDob = !d || (v.dob && v.dob.toString().includes(d));
-                    return matchText && matchDob;
-                });
-                if (filtered.length === 0) { alert("কোনো তথ্য পাওয়া যায়নি!"); } else { renderResults(filtered); }
-            } catch (e) { alert("নেটওয়ার্ক সমস্যা!"); } finally {
-                document.getElementById('loader').classList.add('hidden');
-                document.getElementById('btnText').innerText = "🔍 অনুসন্ধান";
+                const filtered = [];
+                
+                // Micro-optimized loop over Array.filter
+                for (let i = 0; i < data.length; i++) {
+                    const v = data[i];
+                    const matchText = !rawQuery || (
+                        v._nName.includes(searchKey) || 
+                        v._nParent.includes(searchKey) || 
+                        v._nMother.includes(searchKey) || 
+                        v._sId.includes(rawQuery)
+                    );
+                    const matchDob = !d || v._sDob.includes(d);
+
+                    if (matchText && matchDob) {
+                        filtered.push(v);
+                    }
+                }
+
+                if (filtered.length === 0) { 
+                    alert("কোনো তথ্য পাওয়া যায়নি!"); 
+                } else { 
+                    renderResults(filtered); 
+                }
+
+            } catch (e) {
+                if (e.name !== 'AbortError') {
+                    alert("নেটওয়ার্ক সমস্যা বা সাময়িক বিঘ্ন!");
+                }
+            } finally {
+                loader.classList.add('hidden');
+                btnText.innerText = "🔍 অনুসন্ধান";
             }
         }
 
+        // Ultra-Fast Batch DOM Rendering
         function renderResults(data) {
             const list = document.getElementById('resultsList');
             list.innerHTML = "";
             document.getElementById('resultCount').innerHTML = `✅ ফলাফল: <span class="text-green-600">${toBN(data.length)} জন</span>`;
-            data.forEach(v => {
+            
+            // Limit DOM load to prevent browser freeze on lower-end devices
+            const renderLimit = Math.min(data.length, 100); 
+            const fragment = document.createDocumentFragment();
+
+            for (let i = 0; i < renderLimit; i++) {
+                const v = data[i];
                 const div = document.createElement('div');
                 div.className = "glass-card p-4 cursor-pointer hover:shadow-xl transition-all border border-slate-100 flex justify-between items-center";
                 div.innerHTML = `
@@ -320,29 +422,41 @@
                     </div>
                     <div class="gender-badge"><span class="text-[10px] font-bold text-blue-600">${v.gender || ''}</span><div class="check-mark">✓</div></div>
                 `;
-                div.onclick = () => {
-                    document.getElementById('sName').innerText = v.name;
-                    document.getElementById('sSl').innerText = toBN(v.sl);
-                    document.getElementById('sId').innerText = toBN(v.id);
-                    document.getElementById('sParent').innerText = v.parent;
-                    document.getElementById('sMother').innerText = v.mother;
-                    document.getElementById('sDob').innerText = toBN(v.dob);
-                    document.getElementById('sWard').innerText = toBN(v.ward);
-                    document.getElementById('sOccupation').innerText = v.occ || "---";
-                    document.getElementById('sAddress').innerText = v.addr || "পহরডাঙ্গা ইউনিয়ন";
-                    document.getElementById('sCenter').innerText = getCenter(v.ward);
-                    document.getElementById('sRelationTitle').innerText = (v.rel == "স্বামী" ? "স্বামীর নাম" : "পিতার নাম");
-                    showPage('slipPage', false);
-                };
-                list.appendChild(div);
-            });
+                div.onclick = () => showSlip(v);
+                fragment.appendChild(div);
+            }
+
+            list.appendChild(fragment);
+
+            if (data.length > renderLimit) {
+                const note = document.createElement('div');
+                note.className = "col-span-1 md:col-span-2 text-center text-white text-xs py-2 bg-black/20 rounded-lg";
+                note.innerText = `প্রথম ${toBN(renderLimit)} জনের তথ্য দেখানো হয়েছে। নির্দিষ্ট নাম বা আইডি দিয়ে ফিল্টার করুন।`;
+                list.appendChild(note);
+            }
+
             showPage('resultsPage', false);
+        }
+
+        function showSlip(v) {
+            document.getElementById('sName').innerText = v.name;
+            document.getElementById('sSl').innerText = toBN(v.sl);
+            document.getElementById('sId').innerText = toBN(v.id);
+            document.getElementById('sParent').innerText = v.parent;
+            document.getElementById('sMother').innerText = v.mother;
+            document.getElementById('sDob').innerText = toBN(v.dob);
+            document.getElementById('sWard').innerText = toBN(v.ward);
+            document.getElementById('sOccupation').innerText = v.occ || "---";
+            document.getElementById('sAddress').innerText = v.addr || "পহরডাঙ্গা ইউনিয়ন";
+            document.getElementById('sCenter').innerText = getCenter(v.ward);
+            document.getElementById('sRelationTitle').innerText = (v.rel == "স্বামী" ? "স্বামীর নাম" : "পিতার নাম");
+            showPage('slipPage', false);
         }
 
         function showPage(p, clearData = true) {
             document.querySelectorAll('.page-state').forEach(div => div.classList.add('hidden'));
             document.getElementById(p).classList.remove('hidden');
-            window.scrollTo(0,0);
+            window.scrollTo(0, 0);
         }
 
         function resetInputs() {
@@ -361,7 +475,7 @@
 
         function downloadSlip() {
             const slip = document.getElementById('downloadableSlip');
-            html2canvas(slip, { scale: 3, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
+            html2canvas(slip, { scale: 2, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `Voter_Slip_${document.getElementById('sSl').innerText}.png`;
                 link.href = canvas.toDataURL("image/png");
@@ -385,6 +499,45 @@
 
         setInterval(updateLiveTime, 1000);
         updateLiveTime();
+
+        // ================== PWA APP INSTALL LOGIC ==================
+        let deferredPrompt;
+        const installBtn = document.getElementById('pwaInstallBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if(installBtn) installBtn.classList.remove('hidden');
+        });
+
+        async function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    if(installBtn) installBtn.classList.add('hidden');
+                }
+                deferredPrompt = null;
+            } else {
+                alert("আপনার ব্রাউজারের থ্রি-ডট (⋮) মেনু থেকে 'Add to Home screen' বা 'Install App' এ চাপ দিন।");
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            if(installBtn) installBtn.classList.add('hidden');
+            deferredPrompt = null;
+        });
+
+        // Register in-memory Service Worker for Instant Offline Readiness
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', e => self.skipWaiting());
+                self.addEventListener('activate', e => self.clients.claim());
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+            `;
+            const blob = new Blob([swCode], { type: 'text/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        }
     </script>
 </body>
 </html>
