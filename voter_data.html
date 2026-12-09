@@ -165,8 +165,8 @@
                 <div class="glass-card p-4 md:p-6 mb-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" onkeypress="if(event.key==='Enter') searchVoter()">
                         <div class="col-span-1 sm:col-span-2 lg:col-span-1">
-                            <label class="block text-slate-700 text-[11px] font-bold mb-1 ml-1">ভোটারের নাম বা আইডি (বাংলা/English)</label>
-                            <input type="text" id="searchInput" placeholder="যেমন: নোমান বা noman" class="input-style">
+                            <label class="block text-slate-700 text-[11px] font-bold mb-1 ml-1">ভোটারের নাম বা আইডি</label>
+                            <input type="text" id="searchInput" placeholder="নাম বা পিতা/মাতা/ভোটার নং" class="input-style">
                         </div>
 
                         <div>
@@ -236,7 +236,6 @@
                         <button onclick="downloadSlip()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold shadow text-xs transition-all">📥 ডাউনলোড</button>
                     </div>
                     
-                    <!-- Clean & Perfectly Centered Voter Slip -->
                     <div id="downloadableSlip" class="w-full max-w-[390px] bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
                         <div class="bg-[#064e3b] p-4 text-white">
                             <div class="flex items-center gap-3">
@@ -245,7 +244,7 @@
                                 </div>
                                 <div class="text-left flex-1">
                                     <p class="text-[9px] opacity-80 leading-tight">১০নং পহরডাঙ্গা ইউনিয়ন</p>
-                                    <h3 class="font-black text-sm text-white">ঠাকুর আবুল আজম</h3>
+                                    <h3 class="font-black text-sm">ঠাকুর আবুল আজম</h3>
                                     <p class="text-[10px] font-bold text-green-300">ভোট দিন ধানের শীষে</p>
                                 </div>
                                 <div class="bg-white/10 p-1.5 rounded-xl ml-auto flex-shrink-0">
@@ -253,15 +252,10 @@
                                 </div>
                             </div>
                         </div>
-
                         <div class="px-5 py-4">
-                            <!-- Perfectly Centered Badge for HTML2Canvas -->
-                            <div class="flex justify-center mb-3">
-                                <div style="background-color: #15803d; color: #ffffff; font-size: 11px; font-weight: 800; border-radius: 9999px; padding: 4px 18px; line-height: 1; text-align: center; display: inline-flex; align-items: center; justify-content: center;">
-                                    ভোটার স্লিপ
-                                </div>
+                            <div class="text-center mb-3">
+                                <span class="bg-green-700 text-white text-[10px] py-1 px-4 rounded-full font-black tracking-wider uppercase shadow-sm">ভোটার স্লিপ</span>
                             </div>
-
                             <div class="grid grid-cols-2 gap-y-2.5 text-[12px] border-t border-slate-100 pt-3">
                                 <div><p class="text-slate-400 text-[9px] font-bold uppercase">ক্রমিক নং</p><p id="sSl" class="font-black text-blue-700 text-base leading-tight"></p></div>
                                 <div><p class="text-slate-400 text-[9px] font-bold uppercase">ভোটার নং</p><p id="sId" class="font-bold text-slate-800 text-sm leading-tight"></p></div>
@@ -273,13 +267,11 @@
                                 <div><p class="text-slate-400 text-[9px] font-bold uppercase">ওয়ার্ড নং</p><p id="sWard" class="font-bold text-slate-700 leading-tight"></p></div>
                                 <div class="col-span-2"><p class="text-slate-400 text-[9px] font-bold uppercase">ঠিকানা</p><p id="sAddress" class="font-medium text-slate-700 text-[11px] leading-tight"></p></div>
                             </div>
-
                             <div class="mt-4 p-2.5 bg-green-50 rounded-xl border border-green-200 text-center">
                                 <p class="text-[9px] text-green-700 font-bold uppercase">ভোট কেন্দ্র</p>
                                 <p id="sCenter" class="font-black text-green-950 leading-tight text-xs"></p>
                             </div>
                         </div>
-
                         <div class="bg-slate-50 px-4 py-2 flex justify-between items-center border-t border-slate-100">
                             <span class="text-[9px] font-bold text-slate-500">সৌজন্যে: ঠাকুর আবুল আজম</span>
                             <span class="text-[9px] font-bold text-green-700">স্মার্ট সেবা</span>
@@ -332,6 +324,7 @@
         // ================= DIRECT PWA INSTALL TRIGGER =================
         let installPromptEvent = null;
 
+        // Catch the native browser install prompt
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             installPromptEvent = e;
@@ -341,12 +334,14 @@
 
         async function installNow() {
             if (installPromptEvent) {
+                // Directly triggers native Android/Chrome Install Sheet
                 installPromptEvent.prompt();
                 const choiceResult = await installPromptEvent.userChoice;
                 if (choiceResult.outcome === 'accepted') {
                     installPromptEvent = null;
                 }
             } else {
+                // If sw.js is missing or browser hasn't fired yet, show helper
                 document.getElementById('pwaModal').classList.remove('hidden');
             }
         }
@@ -360,13 +355,14 @@
             }
         });
 
+        // Register Real Server-level Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
             });
         }
 
-        // ================= ULTRA PRECISE PHONETIC SEARCH ENGINE =================
+        // ================= ULTRA FAST SEARCH LOGIC =================
         const voterDataCache = new Map();
         const normalizedCache = new Map();
         let abortController = null;
@@ -375,11 +371,6 @@
         function toBN(n) { 
             if (n === null || n === undefined || n === "") return "---"; 
             return n.toString().replace(/\d/g, d => bnDigits[d]); 
-        }
-
-        function toEN(n) {
-            if (!n) return "";
-            return n.toString().replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
         }
 
         const votingCenters = {
@@ -401,7 +392,6 @@
             return votingCenters[w] || "কেন্দ্র নির্ধারিত হয়নি";
         }
 
-        // বাংলা ফাজি নরমালাইজেশন
         function universalNormalize(text) {
             if (!text) return "";
             if (normalizedCache.has(text)) return normalizedCache.get(text);
@@ -421,91 +411,6 @@
             if (normalizedCache.size > 20000) normalizedCache.clear();
             normalizedCache.set(text, str);
             return str;
-        }
-
-        // বাংলা থেকে ল্যাটিন ফোনেটিক ম্যাপিং
-        const bnToEnMap = {
-            'ক':'k','খ':'k','গ':'g','ঘ':'g','ঙ':'ng','চ':'s','ছ':'s','জ':'j','ঝ':'j','ঞ':'n',
-            'ট':'t','ঠ':'t','ড':'d','ঢ':'d','ণ':'n','ত':'t','থ':'t','দ':'d','ধ':'d','ন':'n',
-            'প':'p','ফ':'f','ব':'b','ভ':'b','ম':'m','য':'j','র':'r','ল':'l','শ':'s','ষ':'s',
-            'স':'s','হ':'h','ড়':'r','ঢ়':'r','য়':'y','ৎ':'t','ং':'ng','ঃ':'h','ঁ':'',
-            'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ঋ':'ri','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou',
-            'অ':'a','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou'
-        };
-
-        // প্রতিটি শব্দের নিখুঁত কনসোনেন্ট স্কেলিটন তৈরি
-        function wordToSkeleton(word) {
-            if (!word) return "";
-            let s = word.toString().toLowerCase();
-            let transliterated = "";
-            for (let i = 0; i < s.length; i++) {
-                const ch = s[i];
-                transliterated += (bnToEnMap[ch] !== undefined) ? bnToEnMap[ch] : ch;
-            }
-
-            let simplified = transliterated
-                .replace(/sh|ch/g, 's')
-                .replace(/kh|gh|qu|ck/g, 'k')
-                .replace(/ph/g, 'f')
-                .replace(/bh|v|w/g, 'b')
-                .replace(/th|dh/g, 't')
-                .replace(/zh|z/g, 'j')
-                .replace(/ee|ea/g, 'i')
-                .replace(/oo/g, 'u');
-
-            // শুরুর ভাওয়েল প্রিজার্ভ রাখা (যেমন: Abul vs Badal)
-            let initVowel = "";
-            if (/^[aeiou]/.test(simplified)) {
-                let first = simplified[0];
-                initVowel = (first === 'a' || first === 'o') ? 'a' : ((first === 'i' || first === 'e') ? 'i' : 'u');
-            }
-
-            // ভেতরের সব ভাওয়েল দূর করে কনসোনেন্ট চেইন তৈরি
-            let consonants = simplified.replace(/[aeiouy]/g, '').replace(/(.)\1+/g, '$1');
-            return initVowel + consonants;
-        }
-
-        // ফুল ফোনেটিক নরমাল রূপ (noman/numan -> numan)
-        function wordToPhoneticFull(word) {
-            if (!word) return "";
-            let s = word.toString().toLowerCase();
-            let transliterated = "";
-            for (let i = 0; i < s.length; i++) {
-                const ch = s[i];
-                transliterated += (bnToEnMap[ch] !== undefined) ? bnToEnMap[ch] : ch;
-            }
-
-            return transliterated
-                .replace(/sh|ch/g, 's')
-                .replace(/kh|gh|qu|ck/g, 'k')
-                .replace(/ph/g, 'f')
-                .replace(/bh|v|w/g, 'b')
-                .replace(/th|dh/g, 't')
-                .replace(/zh|z/g, 'j')
-                .replace(/ee|ea/g, 'i')
-                .replace(/oo/g, 'u')
-                .replace(/[ou]/g, 'u')
-                .replace(/[iy]/g, 'i')
-                .replace(/[ae]/g, 'a')
-                .replace(/[^a-z0-9]/g, '')
-                .replace(/(.)\1+/g, '$1');
-        }
-
-        function extractTokens(text) {
-            if (!text) return { skeletons: [], fulls: [] };
-            const words = text.toString().trim().split(/[\s,.\-_/\\+]+/);
-            const skeletons = [];
-            const fulls = [];
-            for (let i = 0; i < words.length; i++) {
-                const w = words[i].trim();
-                if (w) {
-                    const sk = wordToSkeleton(w);
-                    const fl = wordToPhoneticFull(w);
-                    if (sk) skeletons.push(sk);
-                    if (fl) fulls.push(fl);
-                }
-            }
-            return { skeletons, fulls };
         }
 
         async function searchVoter() {
@@ -539,74 +444,29 @@
                     });
                     data = await response.json();
 
-                    // প্রি-প্রসেস এবং ক্যাশ তৈরি
                     for (let i = 0; i < data.length; i++) {
                         const item = data[i];
                         item._nName = universalNormalize(item.name);
                         item._nParent = universalNormalize(item.parent);
                         item._nMother = universalNormalize(item.mother);
-                        
                         item._sId = item.id ? item.id.toString() : "";
-                        item._sIdEn = toEN(item._sId);
                         item._sDob = item.dob ? item.dob.toString() : "";
-                        item._sDobEn = toEN(item._sDob);
-
-                        // প্রতিটি রেকর্ডের নাম ও পিতা-মাতার টোকেন সংগ্রহ
-                        item._tokens = extractTokens(`${item.name} ${item.parent || ''} ${item.mother || ''}`);
                     }
                     voterDataCache.set(cacheKey, data);
                 }
                 
                 const searchKey = universalNormalize(rawQuery);
-                const isEnglish = /[a-zA-Z]/.test(rawQuery);
-                const queryTokens = isEnglish ? extractTokens(rawQuery) : null;
-                const rawEn = toEN(rawQuery);
-                const dobEn = toEN(d);
-
                 const filtered = [];
                 
                 for (let i = 0; i < data.length; i++) {
                     const v = data[i];
-
-                    // ১. সরাসরি বাংলা বা আইডি মিল
-                    let matchText = !rawQuery || (
+                    const matchText = !rawQuery || (
                         v._nName.includes(searchKey) || 
                         v._nParent.includes(searchKey) || 
                         v._nMother.includes(searchKey) || 
-                        v._sId.includes(rawQuery) ||
-                        v._sIdEn.includes(rawEn)
+                        v._sId.includes(rawQuery)
                     );
-
-                    // ২. ইংরেজি ফোনেটিক ও কনসোনেন্ট স্কেলিটন মিল (High Precision)
-                    if (!matchText && isEnglish && queryTokens && queryTokens.skeletons.length > 0) {
-                        let allQueryTokensFound = true;
-                        for (let q = 0; q < queryTokens.skeletons.length; q++) {
-                            const qSk = queryTokens.skeletons[q];
-                            const qFl = queryTokens.fulls[q];
-                            
-                            let found = false;
-                            // রেকর্ডের স্কেলিটনের সাথে মিল চেক
-                            for (let r = 0; r < v._tokens.skeletons.length; r++) {
-                                const rSk = v._tokens.skeletons[r];
-                                const rFl = v._tokens.fulls[r];
-
-                                if (rSk.includes(qSk) || qSk.includes(rSk) || (qFl && rFl && (rFl.includes(qFl) || qFl.includes(rFl)))) {
-                                    found = true;
-                                    break;
-                                }
-                            }
-                            if (!found) {
-                                allQueryTokensFound = false;
-                                break;
-                            }
-                        }
-                        if (allQueryTokensFound) {
-                            matchText = true;
-                        }
-                    }
-
-                    // ৩. জন্ম তারিখ ফিল্টার (বাংলা ও ইংরেজি সংখ্যা সমর্থন)
-                    const matchDob = !d || v._sDob.includes(d) || v._sDobEn.includes(dobEn);
+                    const matchDob = !d || v._sDob.includes(d);
 
                     if (matchText && matchDob) {
                         filtered.push(v);
@@ -718,12 +578,7 @@
 
         function downloadSlip() {
             const slip = document.getElementById('downloadableSlip');
-            html2canvas(slip, { 
-                scale: 3, 
-                useCORS: true, 
-                backgroundColor: "#ffffff",
-                logging: false 
-            }).then(canvas => {
+            html2canvas(slip, { scale: 2.5, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `Voter_Slip_${document.getElementById('sSl').innerText}.png`;
                 link.href = canvas.toDataURL("image/png");
