@@ -103,6 +103,14 @@
         }
         .install-pulse { animation: pulse-ring 2s infinite; }
 
+        /* Slip Badge Perfect Center Fix for HTML2Canvas */
+        .slip-badge-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1 !important;
+        }
+
         @media print { .no-print { display: none !important; } body { background: white; } }
     </style>
 </head>
@@ -165,8 +173,8 @@
                 <div class="glass-card p-4 md:p-6 mb-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" onkeypress="if(event.key==='Enter') searchVoter()">
                         <div class="col-span-1 sm:col-span-2 lg:col-span-1">
-                            <label class="block text-slate-700 text-[11px] font-bold mb-1 ml-1">ভোটারের নাম বা আইডি</label>
-                            <input type="text" id="searchInput" placeholder="নাম বা পিতা/মাতা/ভোটার নং" class="input-style">
+                            <label class="block text-slate-700 text-[11px] font-bold mb-1 ml-1">ভোটারের নাম বা আইডি (বাংলা/English)</label>
+                            <input type="text" id="searchInput" placeholder="যেমন: নোমান বা noman" class="input-style">
                         </div>
 
                         <div>
@@ -236,45 +244,91 @@
                         <button onclick="downloadSlip()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold shadow text-xs transition-all">📥 ডাউনলোড</button>
                     </div>
                     
-                    <div id="downloadableSlip" class="w-full max-w-[390px] bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
-                        <div class="bg-[#064e3b] p-4 text-white">
+                    <!-- Beautiful Downloadable Voter Slip -->
+                    <div id="downloadableSlip" class="w-full max-w-[400px] bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+                        <!-- Slip Header -->
+                        <div class="bg-gradient-to-r from-[#064e3b] via-[#053d2e] to-[#042f24] p-4 text-white relative">
                             <div class="flex items-center gap-3">
-                                <div class="w-12 h-12 bg-white rounded-full overflow-hidden border-2 border-green-400 flex-shrink-0">
-                                    <img src="https://lh3.googleusercontent.com/d/1HOkLWo1TpFYIidO9b1z_4FOimRrigg8A" class="w-full h-full object-cover">
+                                <div class="w-13 h-13 bg-white p-0.5 rounded-full overflow-hidden border-2 border-emerald-400 flex-shrink-0 shadow-md">
+                                    <img src="https://lh3.googleusercontent.com/d/1HOkLWo1TpFYIidO9b1z_4FOimRrigg8A" class="w-full h-full object-cover rounded-full">
                                 </div>
                                 <div class="text-left flex-1">
-                                    <p class="text-[9px] opacity-80 leading-tight">১০নং পহরডাঙ্গা ইউনিয়ন</p>
-                                    <h3 class="font-black text-sm">ঠাকুর আবুল আজম</h3>
-                                    <p class="text-[10px] font-bold text-green-300">ভোট দিন ধানের শীষে</p>
+                                    <p class="text-[10px] text-emerald-200 font-semibold tracking-wide">১০নং পহরডাঙ্গা ইউনিয়ন পরিষদ</p>
+                                    <h3 class="font-black text-base tracking-tight text-white">ঠাকুর আবুল আজম</h3>
+                                    <p class="text-[10px] font-bold text-amber-300 mt-0.5">ভোট দিন ধানের শীষে</p>
                                 </div>
-                                <div class="bg-white/10 p-1.5 rounded-xl ml-auto flex-shrink-0">
-                                    <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-7 h-7 object-contain">
+                                <div class="bg-white/10 backdrop-blur-sm p-1.5 rounded-xl ml-auto flex-shrink-0 border border-white/15">
+                                    <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-8 h-8 object-contain">
                                 </div>
                             </div>
                         </div>
-                        <div class="px-5 py-4">
-                            <div class="text-center mb-3">
-                                <span class="bg-green-700 text-white text-[10px] py-1 px-4 rounded-full font-black tracking-wider uppercase shadow-sm">ভোটার স্লিপ</span>
+
+                        <!-- Slip Content -->
+                        <div class="px-5 py-4 bg-[#fbfdfc]">
+                            <!-- Voter Slip Badge with Perfect Centering -->
+                            <div class="flex justify-center mb-3.5">
+                                <div class="slip-badge-container bg-emerald-700 text-white text-[11px] font-black tracking-widest uppercase px-6 py-1.5 rounded-full shadow-sm border border-emerald-600">
+                                    ভোটার স্লিপ
+                                </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-y-2.5 text-[12px] border-t border-slate-100 pt-3">
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">ক্রমিক নং</p><p id="sSl" class="font-black text-blue-700 text-base leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">ভোটার নং</p><p id="sId" class="font-bold text-slate-800 text-sm leading-tight"></p></div>
-                                <div class="col-span-1"><p class="text-slate-400 text-[9px] font-bold uppercase">ভোটারের নাম</p><p id="sName" class="font-black text-green-800 text-sm leading-tight"></p></div>
-                                <div class="col-span-1"><p id="sRelationTitle" class="text-slate-400 text-[9px] font-bold uppercase">পিতার নাম</p><p id="sParent" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">মাতার নাম</p><p id="sMother" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">জন্ম তারিখ</p><p id="sDob" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">পেশা</p><p id="sOccupation" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">ওয়ার্ড নং</p><p id="sWard" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div class="col-span-2"><p class="text-slate-400 text-[9px] font-bold uppercase">ঠিকানা</p><p id="sAddress" class="font-medium text-slate-700 text-[11px] leading-tight"></p></div>
+
+                            <!-- Information Grid -->
+                            <div class="grid grid-cols-2 gap-2 text-[12px] bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm">
+                                <div class="bg-blue-50/80 p-2 rounded-xl border border-blue-100">
+                                    <p class="text-blue-600 text-[9px] font-bold uppercase tracking-wider">ক্রমিক নং</p>
+                                    <p id="sSl" class="font-black text-blue-800 text-base leading-tight mt-0.5"></p>
+                                </div>
+                                <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                                    <p class="text-slate-500 text-[9px] font-bold uppercase tracking-wider">ভোটার নং</p>
+                                    <p id="sId" class="font-bold text-slate-800 text-sm leading-tight mt-0.5"></p>
+                                </div>
+
+                                <div class="col-span-2 bg-emerald-50/60 p-2.5 rounded-xl border border-emerald-100">
+                                    <p class="text-emerald-700 text-[9px] font-bold uppercase tracking-wider">ভোটারের নাম</p>
+                                    <p id="sName" class="font-black text-emerald-950 text-base leading-tight mt-0.5"></p>
+                                </div>
+
+                                <div class="p-1.5">
+                                    <p id="sRelationTitle" class="text-slate-400 text-[9px] font-bold uppercase">পিতার নাম</p>
+                                    <p id="sParent" class="font-bold text-slate-800 text-[12px] leading-tight mt-0.5"></p>
+                                </div>
+                                <div class="p-1.5">
+                                    <p class="text-slate-400 text-[9px] font-bold uppercase">মাতার নাম</p>
+                                    <p id="sMother" class="font-bold text-slate-800 text-[12px] leading-tight mt-0.5"></p>
+                                </div>
+
+                                <div class="p-1.5 border-t border-slate-100">
+                                    <p class="text-slate-400 text-[9px] font-bold uppercase">জন্ম তারিখ</p>
+                                    <p id="sDob" class="font-bold text-slate-800 text-[12px] leading-tight mt-0.5"></p>
+                                </div>
+                                <div class="p-1.5 border-t border-slate-100">
+                                    <p class="text-slate-400 text-[9px] font-bold uppercase">পেশা</p>
+                                    <p id="sOccupation" class="font-bold text-slate-800 text-[12px] leading-tight mt-0.5"></p>
+                                </div>
+
+                                <div class="col-span-2 p-1.5 border-t border-slate-100">
+                                    <p class="text-slate-400 text-[9px] font-bold uppercase">ওয়ার্ড নং ও ঠিকানা</p>
+                                    <p class="font-medium text-slate-700 text-[11px] leading-tight mt-0.5">
+                                        ওয়ার্ড: <b id="sWard" class="text-slate-900 font-bold"></b>, <span id="sAddress"></span>
+                                    </p>
+                                </div>
                             </div>
-                            <div class="mt-4 p-2.5 bg-green-50 rounded-xl border border-green-200 text-center">
-                                <p class="text-[9px] text-green-700 font-bold uppercase">ভোট কেন্দ্র</p>
-                                <p id="sCenter" class="font-black text-green-950 leading-tight text-xs"></p>
+
+                            <!-- Voting Center Highlight Box -->
+                            <div class="mt-3 p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-200 text-center shadow-sm">
+                                <p class="text-[9px] text-emerald-700 font-black tracking-wider uppercase flex items-center justify-center gap-1">
+                                    <span>📍</span> ভোট কেন্দ্র
+                                </p>
+                                <p id="sCenter" class="font-black text-emerald-950 leading-tight text-xs md:text-sm mt-0.5"></p>
                             </div>
                         </div>
-                        <div class="bg-slate-50 px-4 py-2 flex justify-between items-center border-t border-slate-100">
-                            <span class="text-[9px] font-bold text-slate-500">সৌজন্যে: ঠাকুর আবুল আজম</span>
-                            <span class="text-[9px] font-bold text-green-700">স্মার্ট সেবা</span>
+
+                        <!-- Slip Footer -->
+                        <div class="bg-slate-100/90 px-4 py-2.5 flex justify-between items-center border-t border-slate-200 text-[10px]">
+                            <span class="font-bold text-slate-600">সৌজন্যে: ঠাকুর আবুল আজম</span>
+                            <span class="font-black text-emerald-700 flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> স্মার্ট সেবা
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -324,7 +378,6 @@
         // ================= DIRECT PWA INSTALL TRIGGER =================
         let installPromptEvent = null;
 
-        // Catch the native browser install prompt
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             installPromptEvent = e;
@@ -334,14 +387,12 @@
 
         async function installNow() {
             if (installPromptEvent) {
-                // Directly triggers native Android/Chrome Install Sheet
                 installPromptEvent.prompt();
                 const choiceResult = await installPromptEvent.userChoice;
                 if (choiceResult.outcome === 'accepted') {
                     installPromptEvent = null;
                 }
             } else {
-                // If sw.js is missing or browser hasn't fired yet, show helper
                 document.getElementById('pwaModal').classList.remove('hidden');
             }
         }
@@ -355,14 +406,13 @@
             }
         });
 
-        // Register Real Server-level Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
             });
         }
 
-        // ================= ULTRA FAST SEARCH LOGIC =================
+        // ================= PHONETIC (ENGLISH TO BANGLA) & FUZZY LOGIC =================
         const voterDataCache = new Map();
         const normalizedCache = new Map();
         let abortController = null;
@@ -392,6 +442,7 @@
             return votingCenters[w] || "কেন্দ্র নির্ধারিত হয়নি";
         }
 
+        // বাংলা সাধারণ নরমালাইজেশন
         function universalNormalize(text) {
             if (!text) return "";
             if (normalizedCache.has(text)) return normalizedCache.get(text);
@@ -411,6 +462,50 @@
             if (normalizedCache.size > 20000) normalizedCache.clear();
             normalizedCache.set(text, str);
             return str;
+        }
+
+        // ইংরেজি ও বাংলা উভয় অক্ষরের জন্য শক্তিশালী ফোনেটিক রূপান্তর
+        const bnToPhoneticMap = {
+            'ক':'k','খ':'k','গ':'g','ঘ':'g','ঙ':'ng','চ':'s','ছ':'s','জ':'j','ঝ':'j','ঞ':'n',
+            'ট':'t','ঠ':'t','ড':'d','ঢ':'d','ণ':'n','ত':'t','থ':'t','দ':'d','ধ':'d','ন':'n',
+            'প':'p','ফ':'f','ব':'b','ভ':'b','ম':'m','য':'j','র':'r','ল':'l','শ':'s','ষ':'s',
+            'স':'s','হ':'h','ড়':'r','ঢ়':'r','য়':'y','ৎ':'t','ং':'ng','ঃ':'h','ঁ':'',
+            'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ঋ':'ri','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou',
+            'অ':'a','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou'
+        };
+
+        function toPhonetic(str) {
+            if (!str) return "";
+            let s = str.toString().toLowerCase().trim();
+            let converted = "";
+            for (let i = 0; i < s.length; i++) {
+                const char = s[i];
+                converted += (bnToPhoneticMap[char] !== undefined) ? bnToPhoneticMap[char] : char;
+            }
+
+            // ইংরেজি ডায়াগ্রাফ এবং সমগোত্রীয় অক্ষর সমন্বয়
+            converted = converted
+                .replace(/sh|ch|c/g, 's')
+                .replace(/kh|gh|qu|q/g, 'k')
+                .replace(/ph/g, 'f')
+                .replace(/bh|v|w/g, 'b')
+                .replace(/th|dh/g, 't')
+                .replace(/zh|z/g, 'j')
+                .replace(/ee|ea/g, 'i')
+                .replace(/oo/g, 'u')
+                .replace(/[ou]/g, 'u')  // noman/numan unifier
+                .replace(/[iy]/g, 'i')  // habib/habeeb unifier
+                .replace(/[ae]/g, 'a')  // rahman/rohoman unifier
+                .replace(/[^a-z0-9]/g, '')
+                .replace(/(.)\1+/g, '$1'); // ডাবল লেটার রিমুভ (যেমন mm -> m, bb -> b)
+
+            return converted;
+        }
+
+        // ব্যঞ্জনবর্ণ স্কেলিটন (রহমান/rohoman/rahman এবং নোমান/noman/numan মিলানোর জন্য)
+        function toSkeleton(str) {
+            if (!str) return "";
+            return toPhonetic(str).replace(/[aiu]/g, '');
         }
 
         async function searchVoter() {
@@ -444,6 +539,7 @@
                     });
                     data = await response.json();
 
+                    // সার্চের সুবিধার্থে প্রি-প্রসেস ক্যাশিং
                     for (let i = 0; i < data.length; i++) {
                         const item = data[i];
                         item._nName = universalNormalize(item.name);
@@ -451,21 +547,53 @@
                         item._nMother = universalNormalize(item.mother);
                         item._sId = item.id ? item.id.toString() : "";
                         item._sDob = item.dob ? item.dob.toString() : "";
+
+                        // ফোনেটিক ও স্কেলিটন ক্যাশ (English to Bangla Match)
+                        item._phName = toPhonetic(item.name);
+                        item._skName = toSkeleton(item.name);
+                        item._phParent = toPhonetic(item.parent);
+                        item._skParent = toSkeleton(item.parent);
+                        item._phMother = toPhonetic(item.mother);
                     }
                     voterDataCache.set(cacheKey, data);
                 }
                 
                 const searchKey = universalNormalize(rawQuery);
+                const isEnglish = /[a-zA-Z]/.test(rawQuery);
+                const qPhonetic = toPhonetic(rawQuery);
+                const qSkeleton = toSkeleton(rawQuery);
+                
                 const filtered = [];
                 
                 for (let i = 0; i < data.length; i++) {
                     const v = data[i];
-                    const matchText = !rawQuery || (
+
+                    // বাংলা সার্চ চেক
+                    let matchText = !rawQuery || (
                         v._nName.includes(searchKey) || 
                         v._nParent.includes(searchKey) || 
                         v._nMother.includes(searchKey) || 
                         v._sId.includes(rawQuery)
                     );
+
+                    // ইংরেজি সার্চ চেক (Phonetic & Skeleton)
+                    if (!matchText && isEnglish) {
+                        const matchPhon = qPhonetic && (
+                            v._phName.includes(qPhonetic) || 
+                            v._phParent.includes(qPhonetic) ||
+                            v._phMother.includes(qPhonetic)
+                        );
+
+                        const matchSkel = qSkeleton.length >= 2 && (
+                            v._skName.includes(qSkeleton) || 
+                            v._skParent.includes(qSkeleton)
+                        );
+
+                        if (matchPhon || matchSkel) {
+                            matchText = true;
+                        }
+                    }
+
                     const matchDob = !d || v._sDob.includes(d);
 
                     if (matchText && matchDob) {
@@ -578,7 +706,12 @@
 
         function downloadSlip() {
             const slip = document.getElementById('downloadableSlip');
-            html2canvas(slip, { scale: 2.5, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
+            html2canvas(slip, { 
+                scale: 3, 
+                useCORS: true, 
+                backgroundColor: "#ffffff",
+                logging: false
+            }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `Voter_Slip_${document.getElementById('sSl').innerText}.png`;
                 link.href = canvas.toDataURL("image/png");
