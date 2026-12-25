@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ভোটার সার্চ — ১০নং পহরডাঙ্গা ইউনিয়ন</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #b45309;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 2px 0 0; font-size: 12px; opacity: .9; }
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-light { background: #fff; color: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .container { max-width: 1120px; margin: 16px auto; padding: 0 14px 40px; }
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15,23,42,.04);
+    }
+    .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 150px; font-family: inherit; }
+    .voter-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .voter-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .center-badge { color: var(--accent); font-weight: 700; font-size: 13px; }
+    .meta-small { font-size: 12px; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab.active { background: var(--primary); color: #fff; }
+    .table-wrap { overflow-x: auto; max-height: 460px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 7px 8px; text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; position: sticky; top: 0; }
+    td[contenteditable="true"] { background: #fffbeb; outline: 1px dashed #f59e0b; }
+    .log {
+      background: #0f172a;
+      color: #bbf7d0;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .slip {
+      border: 2px solid #0f172a;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+    }
+    .cut-line {
+      border-top: 2px dashed #334155;
+      margin: 10px 0;
+      text-align: center;
+      font-size: 12px;
+      line-height: 0;
+    }
+    .cut-line span { background: #fff; padding: 0 8px; }
+    .hidden { display: none; }
+    @media print {
+      header, .no-print { display: none !important; }
+      .a4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ভোটার সার্চ — ১০নং পহরডাঙ্গা ইউনিয়ন</h1>
+      <p>ঠিকানা: পহরডাঙ্গা, কালিয়া, নড়াইল</p>
+    </div>
+    <div class="no-print">
+      <button class="btn btn-light" onclick="toggleAdminPanel()">এডমিন প্যানেল</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- PUBLIC SEARCH -->
+    <section id="publicView" class="card">
+      <div class="grid">
+        <div>
+          <label>নাম (নিজ / পিতা / মাতা) বা ভোটার নং</label>
+          <input id="qName" placeholder="যেমন: রহিম, সেলিম, রাহোল..." oninput="runSearch()" />
+        </div>
+        <div>
+          <label>জন্ম তারিখ</label>
+          <input id="qDob" placeholder="যেমন: ১০/০৩/১৯৮৪" oninput="runSearch()" />
+        </div>
+        <div>
+          <label>ইউনিয়ন</label>
+          <input id="qUnion" value="১০নং পহরডাঙ্গা ইউনিয়ন" readonly />
+        </div>
+        <div>
+          <label>ওয়ার্ড</label>
+          <select id="qWard" onchange="runSearch()">
+            <option value="">সকল ওয়ার্ড</option>
+            <option>১</option><option>২</option><option>৩</option><option>৪</option><option>৫</option>
+            <option>৬</option><option>৭</option><option>৮</option><option>৯</option>
+          </select>
+        </div>
+        <div>
+          <label>লিঙ্গ</label>
+          <select id="qGender" onchange="runSearch()">
+            <option value="">সকল</option>
+            <option value="মহিলা">মহিলা</option>
+            <option value="পুরুষ">পুরুষ</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="runSearch()">সার্চ করুন</button>
+        <button class="btn btn-outline" onclick="resetSearch()">রিসেট</button>
+      </div>
+      <div id="searchMeta" class="meta-small" style="margin-top:10px;">
+        গোপনীয়তার স্বার্থে ভোটার তালিকা সরাসরি দেখানো হয় না। সার্চ করলে রেজাল্ট আসবে।
+      </div>
+      <div id="searchResults" style="margin-top:10px;"></div>
+    </section>
+
+    <!-- ADMIN LOGIN -->
+    <section id="adminLogin" class="card hidden">
+      <h3>এডমিন লগইন</h3>
+      <div class="grid" style="max-width:460px;">
+        <div><label>ইউজার</label><input id="admUser" value="admin" /></div>
+        <div><label>পাসওয়ার্ড</label><input id="admPass" type="password" value="123456" /></div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="loginAdmin()">লগইন</button>
+        <button class="btn btn-outline" onclick="toggleAdminPanel()">বন্ধ করুন</button>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="adminPanel" class="card hidden">
+      <div class="tabs">
+        <button class="btn btn-outline tab active" onclick="switchTab('importTab', this)">স্মার্ট ইমপোর্ট ও লাইভ এক্সট্রাক্ট</button>
+        <button class="btn btn-outline tab" onclick="switchTab('editTab', this)">ডাটা এডিট ও সেভ</button>
+        <button class="btn btn-outline tab" onclick="switchTab('candidateTab', this)">প্রার্থী ও স্লিপ সেটিংস</button>
+        <button class="btn btn-outline tab" onclick="switchTab('bulkTab', this)">বাল্ক A4 স্লিপ (৪টি/পেজ)</button>
+      </div>
+
+      <!-- IMPORT TAB -->
+      <div id="importTab">
+        <div class="grid">
+          <div>
+            <label>ওয়ার্ড নম্বর</label>
+            <select id="impWard">
+              <option>১</option><option>২</option><option selected>৩</option><option>৪</option><option>৫</option>
+              <option>৬</option><option>৭</option><option>৮</option><option>৯</option>
+            </select>
+          </div>
+          <div>
+            <label>লিঙ্গ</label>
+            <select id="impGender">
+              <option value="মহিলা">মহিলা</option>
+              <option value="পুরুষ">পুরুষ</option>
+            </select>
+          </div>
+          <div>
+            <label>কেন্দ্রের নাম</label>
+            <input id="impCenter" value="পহরডাঙ্গা সরকারি প্রাথমিক বিদ্যালয়" />
+          </div>
+          <div>
+            <label>JSON / CSV ফাইল আপলোড (সুপারফাস্ট)</label>
+            <input type="file" accept=".json,.csv" onchange="importFile(event)" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>EC টেক্সট/কপি করা ডাটা পেস্ট করুন (মাইগ্রেট এন্ট্রি বাদ দিয়ে লাইভ পার্স হবে)</label>
+          <textarea id="rawEcText" placeholder="০০০১. নাম: মুর্শিদা বেগম&#10;ভোটার নং: ৬৫০৬০৮১০৭৩৫৩..."></textarea>
+        </div>
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="parseLiveStream()">লাইভ এক্সট্রাক্ট শুরু করুন</button>
+          <button class="btn btn-outline" onclick="commitStagedToDB()">এক্সট্রাক্ট হওয়া ডাটা ডাটাবেসে সেভ করুন</button>
+        </div>
+        <div style="margin-top:10px;">
+          <div id="liveCounter" class="meta-small">স্টেজড: ০ জন</div>
+          <div id="liveLog" class="log">লাইভ লগ প্রস্তুত...</div>
+        </div>
+      </div>
+
+      <!-- INLINE EDIT TAB -->
+      <div id="editTab" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <strong>যেকোনো সেলে ক্লিক করে এডিট করুন, তারপর সেভ চাপুন</strong>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline" onclick="addEmptyVoter()">+ নতুন ভোটার</button>
+            <button class="btn btn-primary" onclick="saveAllVoters()">সব পরিবর্তন সেভ করুন</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ক্রমিক</th><th>ভোটার নং</th><th>নাম</th><th>পিতা</th><th>মাতা</th>
+                <th>জন্ম তারিখ</th><th>পেশা</th><th>ঠিকানা</th><th>ওয়ার্ড</th><th>লিঙ্গ</th><th>কেন্দ্র</th><th>মুছুন</th>
+              </tr>
+            </thead>
+            <tbody id="editTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CANDIDATE TAB -->
+      <div id="candidateTab" class="hidden">
+        <div class="grid">
+          <div><label>প্রার্থীর নাম</label><input id="candName" value="ঠাকুর আবুল আজম" /></div>
+          <div><label>প্রার্থীর ছবির URL / DataURL</label><input id="candPhoto" placeholder="ছবির লিংক বা ফাইল" /></div>
+          <div><label>মনোনীত লোগো/প্রতীক</label><input id="candLogo" value="⚖️" /></div>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-primary" onclick="saveCandidate()">প্রার্থী সেটিংস সেভ</button>
+        </div>
+      </div>
+
+      <!-- BULK A4 TAB -->
+      <div id="bulkTab" class="hidden">
+        <div class="grid" style="max-width:520px;">
+          <div>
+            <label>ওয়ার্ড</label>
+            <select id="bulkWard">
+              <option value="">সকল</option>
+              <option>১</option><option>২</option><option>৩</option><option>৪</option><option>৫</option>
+              <option>৬</option><option>৭</option><option>৮</option><option>৯</option>
+            </select>
+          </div>
+          <div>
+            <label>লিঙ্গ</label>
+            <select id="bulkGender">
+              <option value="">সকল</option>
+              <option value="মহিলা">মহিলা</option>
+              <option value="পুরুষ">পুরুষ</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="renderBulkSlips()">A4 স্লিপ রেডি করুন</button>
+          <button class="btn btn-outline" onclick="window.print()">প্রিন্ট / PDF সেভ</button>
+        </div>
+        <div id="bulkSlipsArea" class="a4-grid" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- SINGLE SLIP PREVIEW -->
+    <section id="slipModal" class="card hidden">
+      <div class="no-print" style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <strong>ভোটার স্লিপ প্রিভিউ</strong>
+        <div>
+          <button class="btn btn-primary" onclick="window.print()">প্রিন্ট / PDF</button>
+          <button class="btn btn-outline" onclick="document.getElementById('slipModal').classList.add('hidden')">বন্ধ</button>
+        </div>
+      </div>
+      <div id="singleSlipContent"></div>
+    </section>
+  </div>
+
+  <script>
+    const DB_KEY = "pahardanga_voters_v1";
+    const CAND_KEY = "pahardanga_candidate_v1";
+
+    let voters = JSON.parse(localStorage.getItem(DB_KEY) || "[]");
+    let stagedVoters = [];
+    let candidate = JSON.parse(localStorage.getItem(CAND_KEY) || JSON.stringify({
+      name: "ঠাকুর আবুল আজম",
+      photo: "",
+      logo: "⚖️"
+    }));
+
+    function normalizeBn(str = "") {
+      return String(str)
+        .toLowerCase()
+        .replace(/[াীুূেৈোৌ]/g, "")
+        .replace(/[^\u0980-\u09ff0-9a-z\s]/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function logLive(msg) {
+      const el = document.getElementById("liveLog");
+      el.textContent += `\n${msg}`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function parseLiveStream() {
+      const text = document.getElementById("rawEcText").value;
+      const ward = document.getElementById("impWard").value;
+      const gender = document.getElementById("impGender").value;
+      const center = document.getElementById("impCenter").value;
+
+      stagedVoters = [];
+      document.getElementById("liveLog").textContent = "লাইভ এক্সট্রাকশন শুরু...";
+
+      const blocks = text.split(/(?=(?:[০-৯0-9]{3,4})\.\s*(?:নাম:|মাইগ্রেট))/g);
+      let count = 0;
+
+      for (const blk of blocks) {
+        const clean = blk.replace(/\s*\|\s*/g, "\n").trim();
+        if (!clean || /মাইগ্রেট\s*হয়েছে/.test(clean)) continue;
+
+        const serial = (clean.match(/^([০-৯0-9]{3,4})\./) || [])[1] || "";
+        const name = (clean.match(/নাম:\s*([^\n]+)/) || [])[1]?.trim() || "";
+        const voterNo = (clean.match(/ভোটার\s*নং:\s*([০-৯0-9\-]+)/) || [])[1]?.trim() || "";
+        const father = (clean.match(/পিতা:\s*([^\n]+)/) || [])[1]?.trim() || "";
+        const mother = (clean.match(/মাতা:\s*([^\n]+)/) || [])[1]?.trim() || "";
+        const dob = (clean.match(/জন্ম\s*তারিখ:\s*([০-৯0-9\/\-]+)/) || [])[1]?.trim() || "";
+        const occ = (clean.match(/পেশা:\s*([^,\n]+)/) || [])[1]?.trim() || "";
+        const addr = (clean.match(/ঠিকানা:\s*([^\n]+)/) || [])[1]?.trim() || "";
+
+        if (name || voterNo) {
+          const row = { serial, voterNo, name, father, mother, dob, occupation: occ, address: addr, ward, gender, center };
+          stagedVoters.push(row);
+          count++;
+          if (count % 15 === 0) logLive(`#${count} এক্সট্রাক্ট হয়েছে: ${name} (${voterNo})`);
+        }
+      }
+      document.getElementById("liveCounter").textContent = `স্টেজড: ${stagedVoters.length} জন`;
+      logLive(`সম্পন্ন! মোট ${stagedVoters.length} জন ভোটার প্রস্তুত।`);
+    }
+
+    function commitStagedToDB() {
+      if (!stagedVoters.length) return alert("আগে ডাটা এক্সট্রাক্ট করুন।");
+      voters = voters.concat(stagedVoters);
+      localStorage.setItem(DB_KEY, JSON.stringify(voters));
+      stagedVoters = [];
+      document.getElementById("liveCounter").textContent = "স্টেজড: ০ জন";
+      renderEditTable();
+      alert("ডাটাবেসে সেভ হয়েছে!");
+    }
+
+    function importFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          if (file.name.endsWith(".json")) {
+            const arr = JSON.parse(reader.result);
+            if (Array.isArray(arr)) {
+              voters = voters.concat(arr);
+              localStorage.setItem(DB_KEY, JSON.stringify(voters));
+              renderEditTable();
+              alert(`${arr.length}টি রেকর্ড ইমপোর্ট হয়েছে।`);
+            }
+          } else {
+            const lines = reader.result.split(/\r?\n/).filter(Boolean);
+            const headers = lines.shift().split(",");
+            const rows = lines.map(l => {
+              const cols = l.split(",");
+              const obj = {};
+              headers.forEach((h, i) => obj[h.trim()] = (cols[i] || "").trim());
+              return obj;
+            });
+            voters = voters.concat(rows);
+            localStorage.setItem(DB_KEY, JSON.stringify(voters));
+            renderEditTable();
+            alert(`${rows.length}টি CSV রেকর্ড ইমপোর্ট হয়েছে।`);
+          }
+        } catch {
+          alert("ফাইল ফরম্যাট সঠিক নয়।");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function renderEditTable() {
+      const tbody = document.getElementById("editTableBody");
+      const fields = ["serial","voterNo","name","father","mother","dob","occupation","address","ward","gender","center"];
+      tbody.innerHTML = voters.map((v, i) => `
+        <tr>
+          ${fields.map(f => `<td contenteditable="true" data-i="${i}" data-f="${f}">${v[f] || ""}</td>`).join("")}
+          <td><button class="btn btn-danger" onclick="deleteVoter(${i})">×</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function saveAllVoters() {
+      document.querySelectorAll("#editTableBody td[contenteditable='true']").forEach(td => {
+        const i = Number(td.dataset.i);
+        const f = td.dataset.f;
+        voters[i][f] = td.textContent.trim();
+      });
+      localStorage.setItem(DB_KEY, JSON.stringify(voters));
+      alert("সব পরিবর্তন সেভ হয়েছে!");
+    }
+
+    function addEmptyVoter() {
+      voters.unshift({
+        serial: "", voterNo: "", name: "", father: "", mother: "",
+        dob: "", occupation: "", address: "পহরডাঙ্গা, কালিয়া, নড়াইল",
+        ward: "১", gender: "পুরুষ", center: "পহরডাঙ্গা কেন্দ্র"
+      });
+      renderEditTable();
+    }
+
+    function deleteVoter(i) {
+      voters.splice(i, 1);
+      localStorage.setItem(DB_KEY, JSON.stringify(voters));
+      renderEditTable();
+    }
+
+    function runSearch() {
+      const qName = normalizeBn(document.getElementById("qName").value);
+      const qDob = document.getElementById("qDob").value.trim();
+      const qWard = document.getElementById("qWard").value;
+      const qGender = document.getElementById("qGender").value;
+
+      if (!qName && !qDob && !qWard && !qGender) {
+        document.getElementById("searchResults").innerHTML = "";
+        document.getElementById("searchMeta").textContent = "গোপনীয়তার স্বার্থে ভোটার তালিকা সরাসরি দেখানো হয় না। সার্চ করলে রেজাল্ট আসবে।";
+        return;
+      }
+
+      const matches = voters.filter(v => {
+        if (qWard && String(v.ward) !== qWard) return false;
+        if (qGender && v.gender !== qGender) return false;
+        if (qDob && !String(v.dob || "").includes(qDob)) return false;
+        if (qName) {
+          const hay = normalizeBn(`${v.name || ""} ${v.father || ""} ${v.mother || ""} ${v.voterNo || ""}`);
+          if (!hay.includes(qName)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("searchMeta").textContent = `মোট রেজাল্ট: ${matches.length} জন`;
+      document.getElementById("searchResults").innerHTML = matches.slice(0, 60).map((v, idx) => `
+        <div class="voter-card">
+          <div class="voter-top">
+            <div>
+              <strong>${v.name || "নাম নেই"}</strong>
+              <span class="meta-small">(${v.gender || ""})</span>
+            </div>
+            <div class="center-badge">${v.center || "কেন্দ্র নির্ধারিত নয়"}</div>
+          </div>
+          <div class="meta-small" style="margin-top:4px;">
+            ক্রমিক: ${v.serial || "-"} | ভোটার নং: ${v.voterNo || "-"} | ওয়ার্ড: ${v.ward || "-"}
+          </div>
+          <div style="font-size:13px; margin-top:4px;">
+            পিতা: ${v.father || "-"} | মাতা: ${v.mother || "-"}
+          </div>
+          <div style="margin-top:8px;">
+            <button class="btn btn-primary" onclick="openSlip(${idx})">ভোটার স্লিপ</button>
+          </div>
+        </div>
+      `).join("");
+      window.__lastMatches = matches;
+    }
+
+    function resetSearch() {
+      ["qName","qDob","qWard","qGender"].forEach(id => document.getElementById(id).value = "");
+      runSearch();
+    }
+
+    function slipHTML(v) {
+      return `
+        <div class="slip">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="font-size:28px;">${candidate.logo || "⚖️"}</div>
+            <div style="text-align:center;">
+              <div style="font-weight:700; font-size:16px;">${candidate.name}</div>
+              <div class="meta-small">১০নং পহরডাঙ্গা ইউনিয়ন, কালিয়া, নড়াইল</div>
+            </div>
+            ${candidate.photo ? `<img src="${candidate.photo}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;" />` : `<div style="width:44px;"></div>`}
+          </div>
+          <div class="cut-line"><span>✂ কাটার দাগ</span></div>
+          <div style="text-align:center; font-weight:700; margin-bottom:6px;">ভোটার স্লিপ</div>
+          <div style="font-size:13px; line-height:1.6;">
+            <strong>ক্রমিক:</strong> ${v.serial || "-"} | <strong>ভোটার নং:</strong> ${v.voterNo || "-"}<br/>
+            <strong>নাম:</strong> ${v.name || "-"} | <strong>ওয়ার্ড:</strong> ${v.ward || "-"}<br/>
+            <strong>পিতা:</strong> ${v.father || "-"} | <strong>মাতা:</strong> ${v.mother || "-"}<br/>
+            <strong>জন্মতারিখ:</strong> ${v.dob || "-"} | <strong>পেশা:</strong> ${v.occupation || "-"}<br/>
+            <strong>ঠিকানা:</strong> ${v.address || "-"}<br/>
+            <strong class="center-badge">কেন্দ্র: ${v.center || "-"}</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    function openSlip(idx) {
+      const v = (window.__lastMatches || [])[idx];
+      if (!v) return;
+      document.getElementById("singleSlipContent").innerHTML = slipHTML(v);
+      document.getElementById("slipModal").classList.remove("hidden");
+    }
+
+    function renderBulkSlips() {
+      const w = document.getElementById("bulkWard").value;
+      const g = document.getElementById("bulkGender").value;
+      const list = voters.filter(v => (!w || String(v.ward) === w) && (!g || v.gender === g));
+      document.getElementById("bulkSlipsArea").innerHTML = list.map(slipHTML).join("");
+    }
+
+    function saveCandidate() {
+      candidate = {
+        name: document.getElementById("candName").value.trim(),
+        photo: document.getElementById("candPhoto").value.trim(),
+        logo: document.getElementById("candLogo").value.trim()
+      };
+      localStorage.setItem(CAND_KEY, JSON.stringify(candidate));
+      alert("প্রার্থী সেটিংস সেভ হয়েছে!");
+    }
+
+    function toggleAdminPanel() {
+      const panel = document.getElementById("adminPanel");
+      const login = document.getElementById("adminLogin");
+      if (!panel.classList.contains("hidden") || !login.classList.contains("hidden")) {
+        panel.classList.add("hidden");
+        login.classList.add("hidden");
+      } else {
+        login.classList.remove("hidden");
+      }
+    }
+
+    function loginAdmin() {
+      if (document.getElementById("admUser").value === "admin" && document.getElementById("admPass").value === "123456") {
+        document.getElementById("adminLogin").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        document.getElementById("candName").value = candidate.name;
+        document.getElementById("candPhoto").value = candidate.photo;
+        document.getElementById("candLogo").value = candidate.logo;
+        renderEditTable();
+      } else {
+        alert("ভুল ইউজার বা পাসওয়ার্ড");
+      }
+    }
+
+    function switchTab(id, btn) {
+      ["importTab","editTab","candidateTab","bulkTab"].forEach(t => document.getElementById(t).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+  </script>
+</body>
+</html>
