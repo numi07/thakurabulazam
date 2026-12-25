@@ -110,18 +110,18 @@
                 margin: 0 auto 30px auto;
                 width: 210mm;
                 height: 297mm;
-                padding: 6mm;
+                padding: 5mm;
                 display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                grid-template-rows: repeat(2, 1fr);
-                gap: 5mm;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr 1fr;
+                gap: 4mm;
                 box-sizing: border-box;
             }
         }
 
         @page {
             size: A4 portrait;
-            margin: 5mm;
+            margin: 4mm;
         }
 
         @media print {
@@ -136,9 +136,9 @@
             .main-container { background: white !important; min-height: auto; padding-bottom: 0 !important; }
             
             .a4-print-sheet {
-                width: 200mm !important;
-                height: 287mm !important;
-                max-height: 287mm !important;
+                width: 202mm !important;
+                height: 289mm !important;
+                max-height: 289mm !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 box-shadow: none !important;
@@ -154,6 +154,43 @@
                 page-break-after: avoid !important;
                 break-after: avoid !important;
             }
+        }
+
+        /* Exact box input style matching sample photo */
+        .sample-field-box {
+            display: flex;
+            align-items: center;
+            border: 1.2px solid #000000;
+            border-radius: 8px;
+            padding: 1.5px;
+            background: #ffffff;
+            height: 23px;
+            overflow: hidden;
+        }
+        .sample-label-pill {
+            background-color: #000000;
+            color: #ffffff;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            height: 100%;
+            line-height: 1;
+        }
+        .sample-val-text {
+            padding: 0 6px;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #000000;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            line-height: 1.1;
         }
     </style>
 </head>
@@ -289,8 +326,7 @@
                         <button onclick="downloadSlip()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold shadow text-xs transition-all">📥 ডাউনলোড</button>
                     </div>
                     
-                    <!-- Container for single slip (Styled strictly as per photo) -->
-                    <div id="downloadableSlip" class="w-full max-w-[390px] bg-white rounded-lg shadow-2xl p-2 border border-slate-300">
+                    <div id="downloadableSlip" class="w-full max-w-[395px] bg-white rounded-lg shadow-2xl p-2 border border-slate-300">
                         <!-- Injected dynamically -->
                     </div>
                 </div>
@@ -422,7 +458,7 @@
     <script>
         const BACKEND_API = "/api/voter_data";
 
-        // Admin Credentials
+        // Admin Auth
         const ADMIN_USER = "admin";
         const ADMIN_PASS = "admin123";
         let isAdminLoggedIn = sessionStorage.getItem("adminAuth") === "true";
@@ -478,7 +514,7 @@
             showPage('searchPage');
         }
 
-        // PWA Native Trigger
+        // PWA Install Prompt
         let installPromptEvent = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -514,7 +550,7 @@
             });
         }
 
-        // Data Helpers
+        // Voter Data Helpers
         const voterDataCache = new Map();
         const normalizedCache = new Map();
 
@@ -677,128 +713,139 @@
             showPage('resultsPage', false);
         }
 
-        // ================= EXACT SLIP DESIGN BUILDER =================
+        // ================= EXACT SLIP DESIGN BUILDER (100% IDENTICAL) =================
         function generateSlipCardHTML(v) {
             if (!v) {
                 return `<div class="border border-dashed border-slate-300 opacity-20 bg-white"></div>`;
             }
 
             const parentLabel = (v.rel === 'স্বামী') ? 'স্বামীর নাম' : 'পিতার নাম';
-            const addressText = v.addr ? `${v.addr} (ভোট কেন্দ্র: ${getCenter(v.ward)})` : `১০নং পহরডাঙ্গা ইউনিয়ন (ভোট কেন্দ্র: ${getCenter(v.ward)})`;
 
             return `
-            <div class="border-2 border-black bg-white p-2 flex flex-col justify-between text-black relative select-none box-border" style="height: 100%;">
-                <!-- Top: Bismillah -->
+            <div class="border-[1.5px] border-black bg-white p-2.5 flex flex-col justify-between text-black relative select-none box-border" style="height: 100%;">
+                
+                <!-- 1. Bismillah Capsule -->
                 <div class="text-center">
-                    <span class="bg-black text-white text-[9px] font-bold px-3 py-0.5 rounded-md inline-block">
+                    <span class="bg-black text-white text-[9.5px] font-bold px-4 py-0.5 rounded-md inline-block leading-normal">
                         বিসমিল্লাহির রাহমানির রাহিম
                     </span>
                 </div>
 
-                <!-- Candidate Info & Photo Header -->
-                <div class="flex items-center justify-between gap-1 mt-1 px-1">
-                    <div class="w-16 h-20 shrink-0 flex items-center justify-center overflow-hidden">
-                        <img src="https://lh3.googleusercontent.com/d/1HOkLWo1TpFYIidO9b1z_4FOimRrigg8A" class="h-full object-contain" alt="প্রার্থী">
+                <!-- 2. Candidate Photo & Top Header Text -->
+                <div class="flex items-end justify-between px-1.5 pt-1 relative">
+                    <!-- Photo cut-out standing down onto the black bar -->
+                    <div class="w-[84px] h-[95px] flex items-end justify-center shrink-0 -mb-[2px] z-10">
+                        <img src="https://lh3.googleusercontent.com/d/1HOkLWo1TpFYIidO9b1z_4FOimRrigg8A" class="h-full object-contain object-bottom drop-shadow" alt="ঠাকুর আবুল আজম">
                     </div>
-                    <div class="flex-1 text-right">
-                        <p class="text-[9px] font-bold text-black leading-tight">আসন্ন ০৪ ফেব্রুয়ারী ২০২৭ : বৃহস্পতিবার</p>
-                        <h3 class="text-xs sm:text-sm font-black text-black leading-tight mt-0.5">১০নং পহরডাঙ্গা ইউনিয়ন</h3>
-                        <div class="inline-block bg-black text-white text-[9px] font-black px-2 py-0.5 rounded-md my-0.5">
-                            চেয়ারম্যান নির্বাচনে
+                    <!-- Right text -->
+                    <div class="flex-1 text-right pl-2 pb-1">
+                        <p class="text-[9.5px] font-bold text-black leading-tight">আসন্ন ০৪ ফেব্রুয়ারী ২০২৭ : বৃহস্পতিবার</p>
+                        <h2 class="text-sm font-black text-black leading-tight mt-0.5 tracking-tight">১০নং পহরডাঙ্গা ইউনিয়ন</h2>
+                        <div class="my-0.5">
+                            <span class="bg-black text-white text-[9.5px] font-black px-2.5 py-0.5 rounded-md inline-block">
+                                চেয়ারম্যান নির্বাচনে
+                            </span>
                         </div>
                         <div class="flex items-center justify-end gap-1.5 mt-0.5">
                             <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-6 h-6 object-contain">
-                            <div class="text-[10px] font-black leading-none text-emerald-800">
+                            <div class="text-[10.5px] font-black leading-none text-emerald-800">
                                 ধানের শীষে<br><span class="text-red-600">ভোট দিন</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Black Banner with Candidate Name -->
-                <div class="bg-black text-white text-center font-black text-sm sm:text-base py-0.5 my-1 tracking-wide">
+                <!-- 3. Full-Width Black Banner -->
+                <div class="bg-black text-white text-center font-black text-base py-0.5 -mx-2.5 tracking-wide z-20 relative shadow-sm my-0.5">
                     ঠাকুর আবুল আজম-কে
                 </div>
 
-                <!-- Slogan & Marka Section -->
-                <div class="relative flex items-center justify-between px-2 py-0.5 overflow-hidden">
-                    <div class="absolute left-0 top-0 bottom-0 w-28 bg-slate-200 rounded-r-full -z-0"></div>
+                <!-- 4. Slogan & Sheaf Section with Curved Grey Background -->
+                <div class="relative flex items-center justify-between px-3 py-1 overflow-hidden min-h-[50px] bg-white">
+                    <!-- Grey curved pill shape on the left -->
+                    <div class="absolute left-0 top-0 bottom-0 w-28 bg-[#d8dde2] rounded-r-full"></div>
                     
-                    <div class="relative z-10 flex items-center gap-1.5 pl-1">
+                    <div class="relative z-10 flex items-center gap-1.5 pl-0.5">
                         <div class="leading-none text-black font-black">
-                            <span class="text-lg sm:text-xl block tracking-tighter">ধানের</span>
-                            <span class="text-lg sm:text-xl block tracking-tighter -mt-1">শীষ</span>
+                            <span class="text-2xl font-black block tracking-tighter" style="font-family: 'Noto Serif Bengali', serif;">ধানের</span>
+                            <span class="text-2xl font-black block tracking-tighter -mt-1" style="font-family: 'Noto Serif Bengali', serif;">শীষ</span>
                         </div>
                         <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-7 h-7 object-contain">
                     </div>
 
-                    <div class="relative z-10 text-[9px] font-bold text-black leading-tight text-right pr-1">
-                        <div>মার্কায় ভোট দিয়ে</div>
-                        <div class="font-black text-[10px]">১০নং পহরডাঙ্গা</div>
-                        <div>ইউনিয়নবাসীর</div>
-                        <div>সেবা করার সুযোগ দিন।</div>
+                    <div class="relative z-10 text-[9.5px] font-bold text-black leading-tight text-right pr-0.5">
+                        <div class="text-[9px]">মার্কায় ভোট দিয়ে</div>
+                        <div class="font-black text-[11px] text-black">১০নং পহরডাঙ্গা</div>
+                        <div class="font-bold text-[10px]">ইউনিয়নবাসীর</div>
+                        <div class="text-[9px]">সেবা করার সুযোগ দিন।</div>
                     </div>
                 </div>
 
-                <!-- Black Pill: Voter Slip -->
-                <div class="text-center my-1">
-                    <span class="bg-black text-white text-[11px] font-black px-6 py-0.5 rounded-full inline-block tracking-wider">
+                <!-- 5. Centered Voter Slip Capsule -->
+                <div class="text-center my-0.5">
+                    <span class="bg-black text-white text-[12px] font-black px-7 py-0.5 rounded-full inline-block tracking-wider">
                         ভোটার স্লিপ
                     </span>
                 </div>
 
-                <!-- Field Boxes (Exactly as sample photo) -->
+                <!-- 6. Form Fields (Exact Pill Design from sample photo) -->
                 <div class="space-y-1">
                     <!-- Row 1: ক্রমিক নং & ভোটার নং -->
                     <div class="grid grid-cols-2 gap-1.5">
-                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
-                            <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">ক্রমিক নং</span>
-                            <span class="px-2 text-[10px] font-black text-black flex items-center truncate">${toBN(v.sl)}</span>
+                        <div class="sample-field-box">
+                            <span class="sample-label-pill">ক্রমিক নং</span>
+                            <span class="sample-val-text font-black text-blue-800">${toBN(v.sl)}</span>
                         </div>
-                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
-                            <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">ভোটার নং</span>
-                            <span class="px-2 text-[10px] font-bold text-black flex items-center truncate">${toBN(v.id)}</span>
+                        <div class="sample-field-box">
+                            <span class="sample-label-pill">ভোটার নং</span>
+                            <span class="sample-val-text">${toBN(v.id)}</span>
                         </div>
                     </div>
 
                     <!-- Row 2: ভোটারের নাম -->
-                    <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
-                        <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">ভোটারের নাম</span>
-                        <span class="px-2 text-[10px] font-black text-black flex items-center truncate">${v.name}</span>
+                    <div class="sample-field-box">
+                        <span class="sample-label-pill">ভোটারের নাম</span>
+                        <span class="sample-val-text font-black text-emerald-950">${v.name}</span>
                     </div>
 
                     <!-- Row 3: পিতার/স্বামীর নাম -->
-                    <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
-                        <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">${parentLabel}</span>
-                        <span class="px-2 text-[10px] font-bold text-black flex items-center truncate">${v.parent || '---'}</span>
+                    <div class="sample-field-box">
+                        <span class="sample-label-pill">${parentLabel}</span>
+                        <span class="sample-val-text font-semibold">${v.parent || '---'}</span>
                     </div>
 
                     <!-- Row 4: মাতার নাম -->
-                    <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
-                        <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">মাতার নাম</span>
-                        <span class="px-2 text-[10px] font-bold text-black flex items-center truncate">${v.mother || '---'}</span>
+                    <div class="sample-field-box">
+                        <span class="sample-label-pill">মাতার নাম</span>
+                        <span class="sample-val-text font-semibold">${v.mother || '---'}</span>
                     </div>
 
                     <!-- Row 5: ওয়ার্ড নং, লিঙ্গ, পেশা -->
                     <div class="grid grid-cols-3 gap-1">
-                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
-                            <span class="bg-black text-white text-[9px] font-bold px-1.5 flex items-center justify-center shrink-0">ওয়ার্ড নং</span>
-                            <span class="px-1 text-[10px] font-bold text-black flex items-center justify-center flex-1 truncate">${toBN(v.ward)}</span>
+                        <div class="sample-field-box">
+                            <span class="sample-label-pill">ওয়ার্ড নং</span>
+                            <span class="sample-val-text text-center">${toBN(v.ward)}</span>
                         </div>
-                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
-                            <span class="bg-black text-white text-[9px] font-bold px-1.5 flex items-center justify-center shrink-0">লিঙ্গ</span>
-                            <span class="px-1 text-[10px] font-bold text-black flex items-center justify-center flex-1 truncate">${v.gender || '---'}</span>
+                        <div class="sample-field-box">
+                            <span class="sample-label-pill">লিঙ্গ</span>
+                            <span class="sample-val-text text-center">${v.gender || '---'}</span>
                         </div>
-                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
-                            <span class="bg-black text-white text-[9px] font-bold px-1.5 flex items-center justify-center shrink-0">পেশা</span>
-                            <span class="px-1 text-[10px] font-bold text-black flex items-center justify-center flex-1 truncate">${v.occ || '---'}</span>
+                        <div class="sample-field-box">
+                            <span class="sample-label-pill">পেশা</span>
+                            <span class="sample-val-text text-center">${v.occ || '---'}</span>
                         </div>
                     </div>
 
                     <!-- Row 6: ঠিকানা -->
-                    <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
-                        <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">ঠিকানা</span>
-                        <span class="px-2 text-[9px] font-bold text-black flex items-center truncate">${addressText}</span>
+                    <div class="sample-field-box">
+                        <span class="sample-label-pill">ঠিকানা</span>
+                        <span class="sample-val-text font-medium text-[9.5px]">${v.addr || '১০নং পহরডাঙ্গা ইউনিয়ন'}</span>
+                    </div>
+
+                    <!-- Row 7: ভোট কেন্দ্র (নিচে স্পষ্টভাবে যুক্ত করা হয়েছে) -->
+                    <div class="sample-field-box bg-emerald-50/40">
+                        <span class="sample-label-pill bg-emerald-900">ভোট কেন্দ্র</span>
+                        <span class="sample-val-text font-black text-emerald-950 text-[10px]">${getCenter(v.ward)}</span>
                     </div>
                 </div>
             </div>
@@ -840,7 +887,7 @@
                 const totalPages = Math.ceil(totalVoters / pageSize);
 
                 summaryText.innerHTML = `
-                    ওয়ার্ড নং: <b>${toBN(ward)}</b> | মোট ভোটার: <b>${toBN(totalVoters)} জন</b> | তৈরি হওয়া A4 পেজ: <b>${toBN(totalPages)} টি</b>
+                    ওয়ার্ড নং: <b>${toBN(ward)}</b> | মোট ভোটার: <b>${toBN(totalVoters)} জন</b> | প্রস্তুতকৃত A4 পেজ: <b>${toBN(totalPages)} টি</b>
                 `;
                 statsBox.classList.remove('hidden');
 
