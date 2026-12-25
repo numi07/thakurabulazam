@@ -102,26 +102,26 @@
         }
         .install-pulse { animation: pulse-ring 2s infinite; }
 
-        /* ================= A4 PRINT 4 SLIPS PER PAGE ================= */
+        /* ================= A4 EXACT 4-SLIPS PRINT STYLES ================= */
         @media screen {
             .a4-print-sheet {
                 background: white;
-                box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
                 margin: 0 auto 30px auto;
                 width: 210mm;
-                min-height: 297mm;
-                padding: 8mm;
+                height: 297mm;
+                padding: 6mm;
                 display: grid;
                 grid-template-columns: repeat(2, 1fr);
                 grid-template-rows: repeat(2, 1fr);
-                gap: 8mm;
+                gap: 5mm;
                 box-sizing: border-box;
             }
         }
 
         @page {
             size: A4 portrait;
-            margin: 6mm;
+            margin: 5mm;
         }
 
         @media print {
@@ -130,22 +130,22 @@
                 background: white !important; 
                 padding: 0 !important; 
                 margin: 0 !important; 
-                -webkit-print-color-adjust: exact; 
-                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact !important; 
+                print-color-adjust: exact !important;
             }
             .main-container { background: white !important; min-height: auto; padding-bottom: 0 !important; }
             
             .a4-print-sheet {
-                width: 100% !important;
-                height: 284mm !important;
-                max-height: 284mm !important;
+                width: 200mm !important;
+                height: 287mm !important;
+                max-height: 287mm !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 box-shadow: none !important;
                 display: grid !important;
                 grid-template-columns: 1fr 1fr !important;
                 grid-template-rows: 1fr 1fr !important;
-                gap: 5mm !important;
+                gap: 3mm !important;
                 page-break-after: always !important;
                 break-after: page !important;
                 box-sizing: border-box !important;
@@ -154,19 +154,6 @@
                 page-break-after: avoid !important;
                 break-after: avoid !important;
             }
-        }
-
-        /* Compact Slip styling for 4-per-page A4 */
-        .batch-slip {
-            border: 1px dashed #475569;
-            border-radius: 10px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            background: #ffffff;
-            height: 100%;
-            box-sizing: border-box;
         }
     </style>
 </head>
@@ -181,13 +168,11 @@
                     <span class="font-bold text-sm tracking-wide">১০নং পহরডাঙ্গা ইউনিয়ন</span>
                 </div>
                 <div class="flex items-center gap-2 text-sm">
-                    <!-- Direct Install Button -->
                     <button id="directInstallBtn" onclick="installNow()" class="install-pulse bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-black py-1.5 px-3.5 rounded-full text-xs shadow-md flex items-center gap-1.5 transition-transform active:scale-95 border border-amber-300">
                         <span>📲</span> <span>ইনস্টল করুন</span>
                     </button>
                     <button class="hover:text-green-300 text-xs md:text-sm px-1.5 py-1" onclick="resetAndHome()">অনুসন্ধান</button>
                     
-                    <!-- Admin Button / Indicator -->
                     <button id="navAdminBtn" onclick="handleAdminNavClick()" class="bg-emerald-800/80 hover:bg-emerald-700 text-amber-300 font-bold px-3 py-1 rounded-lg text-xs md:text-sm border border-emerald-600">
                         🔐 এডমিন
                     </button>
@@ -229,7 +214,7 @@
                     </div>
                 </div>
 
-                <!-- Modern Mobile Search Form -->
+                <!-- Search Form -->
                 <div class="glass-card p-4 md:p-6 mb-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" onkeypress="if(event.key==='Enter') searchVoter()">
                         <div class="col-span-1 sm:col-span-2 lg:col-span-1">
@@ -295,7 +280,7 @@
                 </div>
             </div>
 
-            <!-- Single Slip Page -->
+            <!-- Single Slip View (Matches Sample Photo) -->
             <div id="slipPage" class="page-state hidden">
                 <div class="flex flex-col items-center">
                     <div class="flex gap-2 mb-4 no-print">
@@ -304,46 +289,9 @@
                         <button onclick="downloadSlip()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold shadow text-xs transition-all">📥 ডাউনলোড</button>
                     </div>
                     
-                    <div id="downloadableSlip" class="w-full max-w-[390px] bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
-                        <div class="bg-[#064e3b] p-4 text-white">
-                            <div class="flex items-center gap-3">
-                                <div class="w-12 h-12 bg-white rounded-full overflow-hidden border-2 border-green-400 flex-shrink-0">
-                                    <img src="https://lh3.googleusercontent.com/d/1HOkLWo1TpFYIidO9b1z_4FOimRrigg8A" class="w-full h-full object-cover">
-                                </div>
-                                <div class="text-left flex-1">
-                                    <p class="text-[9px] opacity-80 leading-tight">১০নং পহরডাঙ্গা ইউনিয়ন</p>
-                                    <h3 class="font-black text-sm">ঠাকুর আবুল আজম</h3>
-                                    <p class="text-[10px] font-bold text-green-300">ভোট দিন ধানের শীষে</p>
-                                </div>
-                                <div class="bg-white/10 p-1.5 rounded-xl ml-auto flex-shrink-0">
-                                    <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-7 h-7 object-contain">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="px-5 py-4">
-                            <div class="text-center mb-3">
-                                <span class="bg-green-700 text-white text-[10px] py-1 px-4 rounded-full font-black tracking-wider uppercase shadow-sm">ভোটার স্লিপ</span>
-                            </div>
-                            <div class="grid grid-cols-2 gap-y-2.5 text-[12px] border-t border-slate-100 pt-3">
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">ক্রমিক নং</p><p id="sSl" class="font-black text-blue-700 text-base leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">ভোটার নং</p><p id="sId" class="font-bold text-slate-800 text-sm leading-tight"></p></div>
-                                <div class="col-span-1"><p class="text-slate-400 text-[9px] font-bold uppercase">ভোটারের নাম</p><p id="sName" class="font-black text-green-800 text-sm leading-tight"></p></div>
-                                <div class="col-span-1"><p id="sRelationTitle" class="text-slate-400 text-[9px] font-bold uppercase">পিতার নাম</p><p id="sParent" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">মাতার নাম</p><p id="sMother" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">জন্ম তারিখ</p><p id="sDob" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">পেশা</p><p id="sOccupation" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div><p class="text-slate-400 text-[9px] font-bold uppercase">ওয়ার্ড নং</p><p id="sWard" class="font-bold text-slate-700 leading-tight"></p></div>
-                                <div class="col-span-2"><p class="text-slate-400 text-[9px] font-bold uppercase">ঠিকানা</p><p id="sAddress" class="font-medium text-slate-700 text-[11px] leading-tight"></p></div>
-                            </div>
-                            <div class="mt-4 p-2.5 bg-green-50 rounded-xl border border-green-200 text-center">
-                                <p class="text-[9px] text-green-700 font-bold uppercase">ভোট কেন্দ্র</p>
-                                <p id="sCenter" class="font-black text-green-950 leading-tight text-xs"></p>
-                            </div>
-                        </div>
-                        <div class="bg-slate-50 px-4 py-2 flex justify-between items-center border-t border-slate-100">
-                            <span class="text-[9px] font-bold text-slate-500">সৌজন্যে: ঠাকুর আবুল আজম</span>
-                            <span class="text-[9px] font-bold text-green-700">স্মার্ট সেবা</span>
-                        </div>
+                    <!-- Container for single slip (Styled strictly as per photo) -->
+                    <div id="downloadableSlip" class="w-full max-w-[390px] bg-white rounded-lg shadow-2xl p-2 border border-slate-300">
+                        <!-- Injected dynamically -->
                     </div>
                 </div>
             </div>
@@ -354,7 +302,7 @@
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-slate-200 pb-4 mb-4">
                         <div>
                             <span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-bold">🔐 এডমিন কন্ট্রোল প্যানেল</span>
-                            <h2 class="text-xl font-black text-slate-800 mt-1">ওয়ার্ডভিত্তিক A4 পেজ ব্যাচ প্রিন্টার (প্রতি পেজে ৪টি স্লিপ)</h2>
+                            <h2 class="text-xl font-black text-slate-800 mt-1">ওয়ার্ডভিত্তিক A4 পেজ প্রিন্টার (প্রতি পেজে ৪টি স্লিপ)</h2>
                         </div>
                         <div class="flex items-center gap-2">
                             <button onclick="adminLogout()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold px-3 py-1.5 rounded-xl text-xs">
@@ -393,18 +341,15 @@
                         </div>
                     </div>
 
-                    <!-- Print Stats & Action -->
                     <div id="batchStats" class="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl hidden flex flex-col sm:flex-row justify-between items-center gap-3">
-                        <div class="text-xs text-emerald-900 font-semibold" id="batchSummaryText">
-                            <!-- Injected by JS -->
-                        </div>
+                        <div class="text-xs text-emerald-900 font-semibold" id="batchSummaryText"></div>
                         <button onclick="window.print()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2">
                             <span>🖨️ সব A4 পেজ প্রিন্ট / PDF সেভ করুন</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Print Container (4 Slips Per Sheet) -->
+                <!-- Admin Print Area for 4-in-1 Slips -->
                 <div id="adminPrintArea"></div>
             </div>
         </main>
@@ -423,7 +368,7 @@
             <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-left">
                 <div>
                     <label class="block text-slate-700 text-[11px] font-bold mb-1">ইউজারনেম</label>
-                    <input type="text" id="adminUser" placeholder="যেমন: admin" required class="input-style text-xs">
+                    <input type="text" id="adminUser" placeholder="admin" required class="input-style text-xs">
                 </div>
                 <div>
                     <label class="block text-slate-700 text-[11px] font-bold mb-1">পাসওয়ার্ড</label>
@@ -477,7 +422,7 @@
     <script>
         const BACKEND_API = "/api/voter_data";
 
-        // ================= ADMIN CREDENTIALS & SESSION =================
+        // Admin Credentials
         const ADMIN_USER = "admin";
         const ADMIN_PASS = "admin123";
         let isAdminLoggedIn = sessionStorage.getItem("adminAuth") === "true";
@@ -533,9 +478,8 @@
             showPage('searchPage');
         }
 
-        // ================= DIRECT PWA INSTALL TRIGGER =================
+        // PWA Native Trigger
         let installPromptEvent = null;
-
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             installPromptEvent = e;
@@ -570,10 +514,9 @@
             });
         }
 
-        // ================= ULTRA FAST SEARCH LOGIC =================
+        // Data Helpers
         const voterDataCache = new Map();
         const normalizedCache = new Map();
-        let abortController = null;
 
         const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
         function toBN(n) { 
@@ -683,7 +626,7 @@
                 }
 
             } catch (e) {
-                alert("নেটওয়ার্ক সমস্যা বা তথ্য পাওয়া যায়নি!");
+                alert("ডাটা পেতে সমস্যা হয়েছে!");
             } finally {
                 loader.classList.add('hidden');
                 btnText.innerText = "🔍 তথ্য অনুসন্ধান";
@@ -731,113 +674,145 @@
             }
 
             list.appendChild(fragment);
-
-            if (data.length > limit) {
-                const tip = document.createElement('div');
-                tip.className = "col-span-1 md:col-span-2 text-center text-white/90 text-xs py-2 bg-emerald-950/40 rounded-xl border border-white/10";
-                tip.innerText = `প্রথম ${toBN(limit)} জনের তথ্য দেখানো হয়েছে। নির্দিষ্ট নাম বা আইডি দিয়ে ফিল্টার করুন।`;
-                list.appendChild(tip);
-            }
-
             showPage('resultsPage', false);
         }
 
-        function showSlip(v) {
-            document.getElementById('sName').innerText = v.name;
-            document.getElementById('sSl').innerText = toBN(v.sl);
-            document.getElementById('sId').innerText = toBN(v.id);
-            document.getElementById('sParent').innerText = v.parent || "---";
-            document.getElementById('sMother').innerText = v.mother || "---";
-            document.getElementById('sDob').innerText = toBN(v.dob);
-            document.getElementById('sWard').innerText = toBN(v.ward);
-            document.getElementById('sOccupation').innerText = v.occ || "---";
-            document.getElementById('sAddress').innerText = v.addr || "১০নং পহরডাঙ্গা ইউনিয়ন";
-            document.getElementById('sCenter').innerText = getCenter(v.ward);
-            document.getElementById('sRelationTitle').innerText = (v.rel == "স্বামী" ? "স্বামীর নাম" : "পিতার নাম");
-            showPage('slipPage', false);
-        }
-
-        // ================= A4 BATCH SLIPS (4 PER PAGE) GENERATOR =================
-        function generateSingleBatchCardHTML(v) {
+        // ================= EXACT SLIP DESIGN BUILDER =================
+        function generateSlipCardHTML(v) {
             if (!v) {
-                // Empty blank placeholder to keep 2x2 grid neat
-                return `<div class="batch-slip border-dashed border-slate-200 opacity-20"></div>`;
+                return `<div class="border border-dashed border-slate-300 opacity-20 bg-white"></div>`;
             }
 
+            const parentLabel = (v.rel === 'স্বামী') ? 'স্বামীর নাম' : 'পিতার নাম';
+            const addressText = v.addr ? `${v.addr} (ভোট কেন্দ্র: ${getCenter(v.ward)})` : `১০নং পহরডাঙ্গা ইউনিয়ন (ভোট কেন্দ্র: ${getCenter(v.ward)})`;
+
             return `
-                <div class="batch-slip p-3 text-slate-800">
-                    <!-- Top Header -->
-                    <div class="bg-[#064e3b] text-white p-2.5 rounded-lg flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <img src="https://lh3.googleusercontent.com/d/1HOkLWo1TpFYIidO9b1z_4FOimRrigg8A" class="w-10 h-10 rounded-full border border-white object-cover">
-                            <div>
-                                <p class="text-[8px] opacity-80 leading-none">১০নং পহরডাঙ্গা ইউনিয়ন</p>
-                                <h4 class="font-black text-xs leading-tight">ঠাকুর আবুল আজম</h4>
-                                <p class="text-[9px] font-bold text-amber-300 leading-none">ভোট দিন ধানের শীষে</p>
+            <div class="border-2 border-black bg-white p-2 flex flex-col justify-between text-black relative select-none box-border" style="height: 100%;">
+                <!-- Top: Bismillah -->
+                <div class="text-center">
+                    <span class="bg-black text-white text-[9px] font-bold px-3 py-0.5 rounded-md inline-block">
+                        বিসমিল্লাহির রাহমানির রাহিম
+                    </span>
+                </div>
+
+                <!-- Candidate Info & Photo Header -->
+                <div class="flex items-center justify-between gap-1 mt-1 px-1">
+                    <div class="w-16 h-20 shrink-0 flex items-center justify-center overflow-hidden">
+                        <img src="https://lh3.googleusercontent.com/d/1HOkLWo1TpFYIidO9b1z_4FOimRrigg8A" class="h-full object-contain" alt="প্রার্থী">
+                    </div>
+                    <div class="flex-1 text-right">
+                        <p class="text-[9px] font-bold text-black leading-tight">আসন্ন ০৪ ফেব্রুয়ারী ২০২৭ : বৃহস্পতিবার</p>
+                        <h3 class="text-xs sm:text-sm font-black text-black leading-tight mt-0.5">১০নং পহরডাঙ্গা ইউনিয়ন</h3>
+                        <div class="inline-block bg-black text-white text-[9px] font-black px-2 py-0.5 rounded-md my-0.5">
+                            চেয়ারম্যান নির্বাচনে
+                        </div>
+                        <div class="flex items-center justify-end gap-1.5 mt-0.5">
+                            <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-6 h-6 object-contain">
+                            <div class="text-[10px] font-black leading-none text-emerald-800">
+                                ধানের শীষে<br><span class="text-red-600">ভোট দিন</span>
                             </div>
-                        </div>
-                        <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-6 h-6 object-contain">
-                    </div>
-
-                    <div class="text-center my-1">
-                        <span class="bg-emerald-700 text-white text-[9px] py-0.5 px-3 rounded-full font-black">ভোটার স্লিপ</span>
-                    </div>
-
-                    <!-- Details Table -->
-                    <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] leading-tight border-t border-b border-slate-200 py-1.5 my-1">
-                        <div>
-                            <span class="text-[8px] text-slate-400 font-bold block">ক্রমিক নং</span>
-                            <span class="font-black text-blue-700 text-xs">${toBN(v.sl)}</span>
-                        </div>
-                        <div>
-                            <span class="text-[8px] text-slate-400 font-bold block">ভোটার নং</span>
-                            <span class="font-bold text-slate-900">${toBN(v.id)}</span>
-                        </div>
-                        <div class="col-span-1">
-                            <span class="text-[8px] text-slate-400 font-bold block">ভোটারের নাম</span>
-                            <span class="font-black text-emerald-800">${v.name}</span>
-                        </div>
-                        <div class="col-span-1">
-                            <span class="text-[8px] text-slate-400 font-bold block">${v.rel === 'স্বামী' ? 'স্বামীর নাম' : 'পিতার নাম'}</span>
-                            <span class="font-medium text-slate-700">${v.parent || '---'}</span>
-                        </div>
-                        <div>
-                            <span class="text-[8px] text-slate-400 font-bold block">মাতার নাম</span>
-                            <span class="font-medium text-slate-700">${v.mother || '---'}</span>
-                        </div>
-                        <div>
-                            <span class="text-[8px] text-slate-400 font-bold block">জন্ম তারিখ</span>
-                            <span class="font-medium text-slate-700">${toBN(v.dob)}</span>
-                        </div>
-                        <div>
-                            <span class="text-[8px] text-slate-400 font-bold block">ওয়ার্ড নং</span>
-                            <span class="font-bold text-slate-800">${toBN(v.ward)}</span>
-                        </div>
-                        <div>
-                            <span class="text-[8px] text-slate-400 font-bold block">লিঙ্গ ও পেশা</span>
-                            <span class="font-medium text-slate-700">${v.gender || ''} ${v.occ ? '(' + v.occ + ')' : ''}</span>
-                        </div>
-                        <div class="col-span-2">
-                            <span class="text-[8px] text-slate-400 font-bold block">ঠিকানা</span>
-                            <span class="font-medium text-slate-600 text-[10px] leading-none">${v.addr || '১০নং পহরডাঙ্গা ইউনিয়ন'}</span>
-                        </div>
-                    </div>
-
-                    <!-- Center & Footer -->
-                    <div>
-                        <div class="bg-emerald-50 border border-emerald-200 rounded p-1 text-center mb-1">
-                            <span class="text-[8px] text-emerald-800 font-bold block">ভোট কেন্দ্র</span>
-                            <span class="text-[10px] font-black text-emerald-950">${getCenter(v.ward)}</span>
-                        </div>
-                        <div class="flex justify-between items-center text-[8px] font-bold text-slate-500 pt-1">
-                            <span>সৌজন্যে: ঠাকুর আবুল আজম</span>
-                            <span class="text-emerald-700">স্মার্ট সেবা</span>
                         </div>
                     </div>
                 </div>
+
+                <!-- Black Banner with Candidate Name -->
+                <div class="bg-black text-white text-center font-black text-sm sm:text-base py-0.5 my-1 tracking-wide">
+                    ঠাকুর আবুল আজম-কে
+                </div>
+
+                <!-- Slogan & Marka Section -->
+                <div class="relative flex items-center justify-between px-2 py-0.5 overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-28 bg-slate-200 rounded-r-full -z-0"></div>
+                    
+                    <div class="relative z-10 flex items-center gap-1.5 pl-1">
+                        <div class="leading-none text-black font-black">
+                            <span class="text-lg sm:text-xl block tracking-tighter">ধানের</span>
+                            <span class="text-lg sm:text-xl block tracking-tighter -mt-1">শীষ</span>
+                        </div>
+                        <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-7 h-7 object-contain">
+                    </div>
+
+                    <div class="relative z-10 text-[9px] font-bold text-black leading-tight text-right pr-1">
+                        <div>মার্কায় ভোট দিয়ে</div>
+                        <div class="font-black text-[10px]">১০নং পহরডাঙ্গা</div>
+                        <div>ইউনিয়নবাসীর</div>
+                        <div>সেবা করার সুযোগ দিন।</div>
+                    </div>
+                </div>
+
+                <!-- Black Pill: Voter Slip -->
+                <div class="text-center my-1">
+                    <span class="bg-black text-white text-[11px] font-black px-6 py-0.5 rounded-full inline-block tracking-wider">
+                        ভোটার স্লিপ
+                    </span>
+                </div>
+
+                <!-- Field Boxes (Exactly as sample photo) -->
+                <div class="space-y-1">
+                    <!-- Row 1: ক্রমিক নং & ভোটার নং -->
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
+                            <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">ক্রমিক নং</span>
+                            <span class="px-2 text-[10px] font-black text-black flex items-center truncate">${toBN(v.sl)}</span>
+                        </div>
+                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
+                            <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">ভোটার নং</span>
+                            <span class="px-2 text-[10px] font-bold text-black flex items-center truncate">${toBN(v.id)}</span>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: ভোটারের নাম -->
+                    <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
+                        <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">ভোটারের নাম</span>
+                        <span class="px-2 text-[10px] font-black text-black flex items-center truncate">${v.name}</span>
+                    </div>
+
+                    <!-- Row 3: পিতার/স্বামীর নাম -->
+                    <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
+                        <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">${parentLabel}</span>
+                        <span class="px-2 text-[10px] font-bold text-black flex items-center truncate">${v.parent || '---'}</span>
+                    </div>
+
+                    <!-- Row 4: মাতার নাম -->
+                    <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
+                        <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">মাতার নাম</span>
+                        <span class="px-2 text-[10px] font-bold text-black flex items-center truncate">${v.mother || '---'}</span>
+                    </div>
+
+                    <!-- Row 5: ওয়ার্ড নং, লিঙ্গ, পেশা -->
+                    <div class="grid grid-cols-3 gap-1">
+                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
+                            <span class="bg-black text-white text-[9px] font-bold px-1.5 flex items-center justify-center shrink-0">ওয়ার্ড নং</span>
+                            <span class="px-1 text-[10px] font-bold text-black flex items-center justify-center flex-1 truncate">${toBN(v.ward)}</span>
+                        </div>
+                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
+                            <span class="bg-black text-white text-[9px] font-bold px-1.5 flex items-center justify-center shrink-0">লিঙ্গ</span>
+                            <span class="px-1 text-[10px] font-bold text-black flex items-center justify-center flex-1 truncate">${v.gender || '---'}</span>
+                        </div>
+                        <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
+                            <span class="bg-black text-white text-[9px] font-bold px-1.5 flex items-center justify-center shrink-0">পেশা</span>
+                            <span class="px-1 text-[10px] font-bold text-black flex items-center justify-center flex-1 truncate">${v.occ || '---'}</span>
+                        </div>
+                    </div>
+
+                    <!-- Row 6: ঠিকানা -->
+                    <div class="flex items-stretch border border-black rounded overflow-hidden h-[23px] bg-white">
+                        <span class="bg-black text-white text-[9px] font-bold px-2 flex items-center justify-center shrink-0">ঠিকানা</span>
+                        <span class="px-2 text-[9px] font-bold text-black flex items-center truncate">${addressText}</span>
+                    </div>
+                </div>
+            </div>
             `;
         }
 
+        let currentSingleVoter = null;
+        function showSlip(v) {
+            currentSingleVoter = v;
+            document.getElementById('downloadableSlip').innerHTML = generateSlipCardHTML(v);
+            showPage('slipPage', false);
+        }
+
+        // ================= ADMIN 4-ON-A4 BATCH GENERATOR =================
         async function generateWardSlips() {
             const ward = document.getElementById('adminWardSelect').value;
             const gender = document.getElementById('adminGenderSelect').value;
@@ -856,17 +831,16 @@
                 const data = await fetchVoterData(ward, gender);
 
                 if (!data || data.length === 0) {
-                    alert("এই ওয়ার্ডে কোনো তথ্য পাওয়া যায়নি!");
+                    alert("এই ওয়ার্ডে কোনো ভোটার তথ্য পাওয়া যায়নি!");
                     return;
                 }
 
-                // Chunk into arrays of 4 (4 slips per A4 page)
                 const pageSize = 4;
                 const totalVoters = data.length;
                 const totalPages = Math.ceil(totalVoters / pageSize);
 
                 summaryText.innerHTML = `
-                    ওয়ার্ড নং <b>${toBN(ward)}</b> | মোট ভোটার: <b>${toBN(totalVoters)} জন</b> | মোট A4 পেজ প্রস্তুত: <b>${toBN(totalPages)} টি</b>
+                    ওয়ার্ড নং: <b>${toBN(ward)}</b> | মোট ভোটার: <b>${toBN(totalVoters)} জন</b> | তৈরি হওয়া A4 পেজ: <b>${toBN(totalPages)} টি</b>
                 `;
                 statsBox.classList.remove('hidden');
 
@@ -880,7 +854,7 @@
 
                     let cardsHTML = "";
                     for (let j = 0; j < 4; j++) {
-                        cardsHTML += generateSingleBatchCardHTML(chunk[j] || null);
+                        cardsHTML += generateSlipCardHTML(chunk[j] || null);
                     }
 
                     pageSheet.innerHTML = cardsHTML;
@@ -919,9 +893,9 @@
 
         function downloadSlip() {
             const slip = document.getElementById('downloadableSlip');
-            html2canvas(slip, { scale: 2.5, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
+            html2canvas(slip, { scale: 3, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
                 const link = document.createElement('a');
-                link.download = `Voter_Slip_${document.getElementById('sSl').innerText}.png`;
+                link.download = `Voter_Slip_${currentSingleVoter ? currentSingleVoter.sl : 'voter'}.png`;
                 link.href = canvas.toDataURL("image/png");
                 link.click();
             });
