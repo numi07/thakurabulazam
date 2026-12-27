@@ -174,12 +174,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" onkeypress="if(event.key==='Enter') searchVoter()">
                         <div class="col-span-1 sm:col-span-2 lg:col-span-1">
                             <label class="block text-slate-700 text-[11px] font-bold mb-1 ml-1">ভোটারের নাম বা আইডি</label>
-                            <input type="text" id="searchInput" placeholder="নাম বা পিতা/মাতা/ভোটার নং" class="input-style">
+                            <input type="text" id="searchInput" placeholder="নাম বা পিতা/মাতা/ভোটার নং" class="input-style" autocomplete="off" autocorrect="off" spellcheck="false">
                         </div>
 
                         <div>
                             <label class="block text-slate-700 text-[11px] font-bold mb-1 ml-1">জন্ম তারিখ</label>
-                            <input type="text" id="dobInput" placeholder="যেমন: ০১.০১.১৯৯০" class="input-style">
+                            <input type="text" id="dobInput" placeholder="যেমন: ০১.০১.১৯৯০" class="input-style" autocomplete="off" autocorrect="off" spellcheck="false">
                         </div>
 
                         <div>
@@ -191,7 +191,7 @@
 
                         <div>
                             <label class="block text-slate-700 text-[11px] font-bold mb-1 ml-1">ওয়ার্ড নির্বাচন</label>
-                            <select id="wardFilter" class="input-style bg-white font-medium">
+                            <select id="wardFilter" class="input-style bg-white font-medium" autocomplete="off">
                                 <option value="all">সকল ওয়ার্ড</option>
                                 <option value="1">ওয়ার্ড নং ১</option><option value="2">ওয়ার্ড নং ২</option><option value="3">ওয়ার্ড নং ৩</option>
                                 <option value="4">ওয়ার্ড নং ৪</option><option value="5">ওয়ার্ড নং ৫</option><option value="6">ওয়ার্ড নং ৬</option>
@@ -201,7 +201,7 @@
 
                         <div>
                             <label class="block text-slate-700 text-[11px] font-bold mb-1 ml-1">লিঙ্গ</label>
-                            <select id="genderFilter" class="input-style bg-white font-medium">
+                            <select id="genderFilter" class="input-style bg-white font-medium" autocomplete="off">
                                 <option value="all">উভয় (সকল)</option>
                                 <option value="পুরুষ">পুরুষ</option>
                                 <option value="মহিলা">মহিলা</option>
@@ -307,11 +307,11 @@
                 <div class="space-y-3">
                     <div>
                         <label class="block text-slate-600 text-xs font-bold mb-1">ইউজারনেম</label>
-                        <input type="text" id="adminUser" placeholder="আইডি লিখুন" class="input-style">
+                        <input type="text" id="adminUser" placeholder="আইডি লিখুন" class="input-style" autocomplete="off">
                     </div>
                     <div>
                         <label class="block text-slate-600 text-xs font-bold mb-1">পাসওয়ার্ড</label>
-                        <input type="password" id="adminPass" placeholder="পাসওয়ার্ড লিখুন" class="input-style">
+                        <input type="password" id="adminPass" placeholder="পাসওয়ার্ড লিখুন" class="input-style" autocomplete="off">
                     </div>
                     <button onclick="handleAdminLogin()" id="adminLoginBtn" class="w-full btn-search py-2.5 text-sm mt-2">
                         লগইন করুন
@@ -334,11 +334,11 @@
                         </div>
                         <div>
                             <label class="block text-slate-700 text-[11px] font-bold mb-1">প্রতীক স্লোগান (যেমন: ভোট দিন ধানের শীষে)</label>
-                            <input type="text" id="adminSymbolText" class="input-style text-xs py-2">
+                            <input type="text" id="adminSymbolText" class="input-style text-xs py-2" autocomplete="off">
                         </div>
                         <div>
                             <label class="block text-slate-700 text-[11px] font-bold mb-1">প্রতীকের ছবি (গুগল ড্রাইভ বা ইমেজ লিংক)</label>
-                            <input type="text" id="adminSymbolImg" placeholder="যেমন: https://drive.google.com/..." class="input-style text-xs py-2">
+                            <input type="text" id="adminSymbolImg" placeholder="যেমন: https://drive.google.com/..." class="input-style text-xs py-2" autocomplete="off">
                         </div>
                     </div>
 
@@ -601,7 +601,7 @@
                 const div = document.createElement('div');
                 div.innerHTML = `
                     <label class="block text-slate-700 text-[11px] font-bold mb-0.5">ওয়ার্ড নং ${toBN(i)} এর ভোট কেন্দ্র:</label>
-                    <input type="text" id="centerInput_${i}" value="${votingCenters[i] || ''}" class="input-style text-xs py-2">
+                    <input type="text" id="centerInput_${i}" value="${votingCenters[i] || ''}" class="input-style text-xs py-2" autocomplete="off">
                 `;
                 container.appendChild(div);
             }
@@ -729,9 +729,15 @@
             return await isFetchingMaster;
         }
 
+        // পেজ লোড ও ব্রাউজার রিলোডে ইনপুট পুরোপুরি খালি করার ব্যবস্থা
         window.addEventListener('DOMContentLoaded', () => {
+            resetInputs();
             fetchVotingCenters();
             fetchAllDataOnce().catch(() => {});
+        });
+
+        window.addEventListener('pageshow', () => {
+            resetInputs();
         });
 
         async function searchVoter() {
@@ -884,12 +890,20 @@
         }
 
         function resetInputs() {
-            document.getElementById('searchInput').value = "";
-            document.getElementById('dobInput').value = "";
-            document.getElementById('wardFilter').value = "all";
-            document.getElementById('genderFilter').value = "all";
-            document.getElementById('resultsList').innerHTML = "";
-            document.getElementById('resultCount').innerHTML = "";
+            const sInput = document.getElementById('searchInput');
+            const dInput = document.getElementById('dobInput');
+            const wFilter = document.getElementById('wardFilter');
+            const gFilter = document.getElementById('genderFilter');
+
+            if (sInput) sInput.value = "";
+            if (dInput) dInput.value = "";
+            if (wFilter) wFilter.value = "all";
+            if (gFilter) gFilter.value = "all";
+
+            const rList = document.getElementById('resultsList');
+            const rCount = document.getElementById('resultCount');
+            if (rList) rList.innerHTML = "";
+            if (rCount) rCount.innerHTML = "";
         }
 
         function resetAndHome() {
