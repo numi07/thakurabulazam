@@ -113,7 +113,9 @@
         <nav class="sticky top-0 z-50 bg-[#073224]/90 backdrop-blur-md py-3 mb-5 no-print border-b border-white/10 shadow-lg">
             <div class="container mx-auto px-4 flex justify-between items-center text-white">
                 <div class="flex items-center gap-2">
-                    <div class="bg-white p-1 rounded-full shadow-inner"><img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" width="24" height="24"></div>
+                    <div class="bg-white p-1 rounded-full shadow-inner flex items-center justify-center w-7 h-7 overflow-hidden">
+                        <img id="navSymbolImg" src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-full h-full object-contain">
+                    </div>
                     <span class="font-bold text-sm tracking-wide">১০নং পহরডাঙ্গা ইউনিয়ন</span>
                 </div>
                 <div class="flex items-center gap-2 text-sm">
@@ -132,18 +134,23 @@
             <!-- Search Page -->
             <div id="searchPage" class="page-state">
                 <div class="bg-[#052e21] rounded-2xl md:rounded-3xl p-4 md:p-5 mb-5 flex flex-col md:flex-row items-center justify-between border border-white/20 shadow-2xl relative overflow-hidden">
-                    <div class="flex items-center gap-3.5 z-10">
+                    <div class="flex items-center gap-3.5 z-10 w-full md:w-auto">
                         <div class="w-16 h-16 md:w-20 md:h-20 bg-white rounded-full border-2 md:border-4 border-green-400 overflow-hidden shadow-md flex-shrink-0">
                              <img src="https://lh3.googleusercontent.com/d/1HOkLWo1TpFYIidO9b1z_4FOimRrigg8A" alt="ঠাকুর আবুল আজম" class="w-full h-full object-cover">
                         </div>
-                        <div class="text-white text-left">
+                        <div class="text-white text-left flex-1">
                             <h2 class="text-xs md:text-sm font-medium text-emerald-200">উন্নত ও ডিজিটাল পহরডাঙ্গা গড়ার অঙ্গীকার</h2>
                             <h1 class="text-xl md:text-2xl font-black text-white">ঠাকুর আবুল আজম</h1>
-                            <p class="text-[11px] font-bold text-amber-300 mt-0.5">ভোট দিন ধানের শীষে</p>
+                            <p id="bannerSymbolText" class="text-[11px] font-bold text-amber-300 mt-0.5">ভোট দিন ধানের শীষে</p>
+                        </div>
+                        <!-- Mobile Symbol Icon Display -->
+                        <div class="md:hidden bg-white/10 p-2 rounded-2xl border border-white/10 flex items-center justify-center w-12 h-12 flex-shrink-0">
+                            <img id="mobileBannerSymbolImg" src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" alt="Symbol" class="w-full h-full object-contain">
                         </div>
                     </div>
-                    <div class="hidden md:flex bg-white/10 p-2.5 rounded-2xl border border-white/10 z-10">
-                        <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" alt="Symbol" class="w-10 h-10 object-contain">
+                    <!-- Desktop Symbol Icon Display -->
+                    <div class="hidden md:flex bg-white/10 p-2.5 rounded-2xl border border-white/10 z-10 w-16 h-16 items-center justify-center">
+                        <img id="desktopBannerSymbolImg" src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" alt="Symbol" class="w-full h-full object-contain">
                     </div>
                 </div>
 
@@ -246,10 +253,10 @@
                                 <div class="text-left flex-1">
                                     <p class="text-[9px] opacity-80 leading-tight">১০নং পহরডাঙ্গা ইউনিয়ন</p>
                                     <h3 class="font-black text-sm">ঠাকুর আবুল আজম</h3>
-                                    <p class="text-[10px] font-bold text-green-300">ভোট দিন ধানের শীষে</p>
+                                    <p id="slipSymbolText" class="text-[10px] font-bold text-green-300">ভোট দিন ধানের শীষে</p>
                                 </div>
-                                <div class="bg-white/10 p-1.5 rounded-xl ml-auto flex-shrink-0">
-                                    <img src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-7 h-7 object-contain">
+                                <div class="bg-white/10 p-1.5 rounded-xl ml-auto flex-shrink-0 w-10 h-10 flex items-center justify-center">
+                                    <img id="slipSymbolImg" src="https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz" class="w-full h-full object-contain">
                                 </div>
                             </div>
                         </div>
@@ -295,7 +302,7 @@
                         🔐
                     </div>
                     <h3 class="text-base font-bold text-slate-800">এডমিন প্যানেল লগইন</h3>
-                    <p class="text-xs text-slate-500">ভোট কেন্দ্র পরিবর্তন করতে লগইন করুন</p>
+                    <p class="text-xs text-slate-500">ভোট কেন্দ্র ও নির্বাচনী প্রতীক পরিবর্তন করতে লগইন করুন</p>
                 </div>
                 <div class="space-y-3">
                     <div>
@@ -315,13 +322,36 @@
             <!-- Settings State -->
             <div id="adminSettingsForm" class="hidden">
                 <div class="text-center mb-3 border-b pb-2">
-                    <h3 class="text-base font-bold text-emerald-800">ওয়ার্ডভিত্তিক কেন্দ্র সেটিং</h3>
-                    <p class="text-[11px] text-slate-500">এখানে পরিবর্তন করলে গুগল শিটে স্থায়ীভাবে সেভ হবে</p>
+                    <h3 class="text-base font-bold text-emerald-800">নির্বাচনী তথ্য ও কেন্দ্র সেটিং</h3>
+                    <p class="text-[11px] text-slate-500">পরিবর্তন করলে গুগল শিটে স্থায়ীভাবে সেভ হবে</p>
                 </div>
-                <div id="wardInputsContainer" class="space-y-2 mb-4 max-h-[50vh] overflow-y-auto pr-1">
-                    <!-- Dynamic Ward Inputs 1 to 9 -->
+
+                <div class="max-h-[60vh] overflow-y-auto pr-1 space-y-4">
+                    <!-- Election Symbol Settings -->
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 space-y-2.5">
+                        <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                            <span>🌾</span> <span>নির্বাচনী প্রতীক ও স্লোগান</span>
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 text-[11px] font-bold mb-1">প্রতীক স্লোগান (যেমন: ভোট দিন ধানের শীষে)</label>
+                            <input type="text" id="adminSymbolText" class="input-style text-xs py-2">
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 text-[11px] font-bold mb-1">প্রতীকের ছবি (গুগল ড্রাইভ বা ইমেজ লিংক)</label>
+                            <input type="text" id="adminSymbolImg" placeholder="যেমন: https://drive.google.com/..." class="input-style text-xs py-2">
+                        </div>
+                    </div>
+
+                    <!-- Ward Wise Centers -->
+                    <div>
+                        <div class="text-xs font-bold text-emerald-900 mb-2">ওয়ার্ডভিত্তিক ভোট কেন্দ্র:</div>
+                        <div id="wardInputsContainer" class="space-y-2">
+                            <!-- Ward 1 to 9 inputs -->
+                        </div>
+                    </div>
                 </div>
-                <div class="flex gap-2">
+
+                <div class="flex gap-2 mt-4 pt-2 border-t">
                     <button onclick="logoutAdmin()" class="w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 py-2.5 rounded-xl font-bold text-xs transition">লগআউট</button>
                     <button onclick="saveCenterSettings()" id="saveSettingsBtn" class="w-2/3 btn-search py-2.5 text-xs font-bold">সংরক্ষণ করুন</button>
                 </div>
@@ -430,7 +460,12 @@
             });
         }
 
-        // ================= DYNAMIC VOTING CENTERS =================
+        // ================= DYNAMIC SYMBOL & VOTING CENTERS =================
+        let symbolConfig = {
+            text: "ভোট দিন ধানের শীষে",
+            img: "https://lh3.googleusercontent.com/d/1WoI5FzpVgC6xI1pgqOkvrGD6LRz6lZjz"
+        };
+
         let votingCenters = {
             1: "পাখিমারা সরকারী প্রাথমিক বিদ্যালয়",
             2: "বল্লাহাটি সরকারি প্রাথমিক বিদ্যালয়",
@@ -443,20 +478,60 @@
             9: "বাগুডাঙ্গা সরকারি প্রাথমিক বিদ্যালয়"
         };
 
+        // গুগল ড্রাইভ লিঙ্ককে সরাসরি ইমেজ ভিউ লিঙ্কে কনভার্ট করার ফাংশন
+        function formatDriveImageUrl(url) {
+            if (!url) return symbolConfig.img;
+            const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://lh3.googleusercontent.com/d/${match[1]}`;
+            }
+            return url;
+        }
+
+        function applySymbolUpdates() {
+            const displayImg = formatDriveImageUrl(symbolConfig.img);
+            
+            // আপডেট ব্যানার স্লোগান
+            const bannerText = document.getElementById('bannerSymbolText');
+            if (bannerText) bannerText.innerText = symbolConfig.text;
+
+            // আপডেট স্লিপ স্লোগান
+            const slipText = document.getElementById('slipSymbolText');
+            if (slipText) slipText.innerText = symbolConfig.text;
+
+            // আপডেট লোগো/প্রতীক ইমেজ সমূহ
+            const navImg = document.getElementById('navSymbolImg');
+            if (navImg) navImg.src = displayImg;
+
+            const mobileImg = document.getElementById('mobileBannerSymbolImg');
+            if (mobileImg) mobileImg.src = displayImg;
+
+            const desktopImg = document.getElementById('desktopBannerSymbolImg');
+            if (desktopImg) desktopImg.src = displayImg;
+
+            const slipImg = document.getElementById('slipSymbolImg');
+            if (slipImg) slipImg.src = displayImg;
+        }
+
         // গুগল শিট থেকে লাইভ সেটিংস ফেচ করা
         async function fetchVotingCenters() {
             try {
                 const res = await fetch(`${BACKEND_API}?action=get_settings`);
                 if (res.ok) {
                     const data = await res.json();
-                    if (data && typeof data === 'object') {
-                        Object.keys(data).forEach(k => {
-                            if (data[k]) votingCenters[k] = data[k];
-                        });
+                    if (data) {
+                        if (data.symbol_text) symbolConfig.text = data.symbol_text;
+                        if (data.symbol_img) symbolConfig.img = data.symbol_img;
+                        if (data.centers && typeof data.centers === 'object') {
+                            Object.keys(data.centers).forEach(k => {
+                                if (data.centers[k]) votingCenters[k] = data.centers[k];
+                            });
+                        }
+                        applySymbolUpdates();
                     }
                 }
             } catch (err) {
-                console.warn("Using default voting centers due to error fetching settings");
+                console.warn("Using default settings due to network status");
             }
         }
 
@@ -517,6 +592,9 @@
         }
 
         function populateSettingsInputs() {
+            document.getElementById('adminSymbolText').value = symbolConfig.text;
+            document.getElementById('adminSymbolImg').value = symbolConfig.img;
+
             const container = document.getElementById('wardInputsContainer');
             container.innerHTML = "";
             for (let i = 1; i <= 9; i++) {
@@ -535,6 +613,9 @@
             btn.innerText = "সংরক্ষণ হচ্ছে...";
             btn.disabled = true;
 
+            const updatedSymbolText = document.getElementById('adminSymbolText').value.trim() || symbolConfig.text;
+            const updatedSymbolImg = document.getElementById('adminSymbolImg').value.trim() || symbolConfig.img;
+
             const updatedCenters = {};
             for (let i = 1; i <= 9; i++) {
                 const val = document.getElementById(`centerInput_${i}`).value.trim();
@@ -549,14 +630,19 @@
                         action: 'save_settings',
                         username: activeAdminCreds.username,
                         password: activeAdminCreds.password,
+                        symbol_text: updatedSymbolText,
+                        symbol_img: updatedSymbolImg,
                         centers: updatedCenters
                     })
                 });
 
                 const data = await res.json();
                 if (data.success) {
+                    symbolConfig.text = updatedSymbolText;
+                    symbolConfig.img = updatedSymbolImg;
                     votingCenters = { ...updatedCenters };
-                    showAlert("ভোট কেন্দ্রের তথ্য গুগল শিটে সফলভাবে সংরক্ষিত হয়েছে!");
+                    applySymbolUpdates();
+                    showAlert("প্রতীক এবং ভোট কেন্দ্রের তথ্য সফলভাবে গুগল শিটে সেভ হয়েছে!");
                     closeAdminModal();
                 } else {
                     showAlert(data.message || "সংরক্ষণ করা যায়নি!");
