@@ -309,6 +309,21 @@
         </div>
     </div>
 
+    <!-- Custom Alert Modal (ওয়েবসাইটের নাম গোপন রেখে সুন্দর পপআপ) -->
+    <div id="customAlertModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl relative transform transition-all scale-100">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-inner">
+                🔍
+            </div>
+            <h3 id="customAlertMsg" class="text-sm font-bold text-slate-800 mb-5 leading-relaxed">
+                ভোটার তথ্য পাওয়া যায় নি
+            </h3>
+            <button onclick="closeCustomAlert()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl font-bold text-xs shadow-md transition-all active:scale-95">
+                ঠিক আছে
+            </button>
+        </div>
+    </div>
+
     <footer class="fixed-footer-glass no-print">
         <div class="footer-content text-xs text-white">
             সৌজন্যে: ঠাকুর আবুল আজম "স্মার্ট পহরডাঙ্গার স্মার্ট সেবা আপনার দোরগোড়ায়" 
@@ -320,6 +335,16 @@
 
     <script>
         const BACKEND_API = "/api/voter_data";
+
+        // ================= CUSTOM ALERT (NO WEBSITE URL) =================
+        function showAlert(msg) {
+            document.getElementById('customAlertMsg').innerText = msg;
+            document.getElementById('customAlertModal').classList.remove('hidden');
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('customAlertModal').classList.add('hidden');
+        }
 
         // ================= DIRECT PWA INSTALL TRIGGER =================
         let installPromptEvent = null;
@@ -359,8 +384,8 @@
         }
 
         // ================= ULTRA FAST SEARCH LOGIC =================
-        let masterVoterData = null; // গ্লোবাল মেমোরি যেখানে সব ডেটা একবারে থাকবে
-        let isFetchingMaster = null; // ডুপ্লিকেট রিকুয়েস্ট বন্ধ করার ট্র্যাকার
+        let masterVoterData = null; 
+        let isFetchingMaster = null; 
         const voterDataCache = new Map();
         const normalizedCache = new Map();
         let abortController = null;
@@ -411,7 +436,6 @@
             return str;
         }
 
-        // পুরো ইউনিয়নের ডেটা একবারে ফেচ ও প্রসেস করে মেমোরিতে সংরক্ষণ
         async function fetchAllDataOnce() {
             if (masterVoterData) return masterVoterData;
             if (isFetchingMaster) return await isFetchingMaster;
@@ -428,7 +452,6 @@
                     item._sId = item.id ? item.id.toString() : "";
                     item._sDob = item.dob ? item.dob.toString() : "";
                     
-                    // ওয়ার্ড সংখ্যায় কনভার্ট করে দ্রুত ফিল্টারিং নিশ্চিত করা
                     const wClean = item.ward ? item.ward.toString().replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g, '') : "";
                     item._sWard = wClean;
                 }
@@ -439,7 +462,6 @@
             return await isFetchingMaster;
         }
 
-        // পেজ লোড হতেই ব্যাকগ্রাউন্ডে প্রিফেচ
         window.addEventListener('DOMContentLoaded', () => {
             fetchAllDataOnce().catch(() => {});
         });
@@ -451,7 +473,7 @@
             const d = document.getElementById('dobInput').value.trim();
 
             if (!rawQuery && !d && w === 'all') { 
-                alert("অনুগ্রহ করে নাম, ভোটার আইডি অথবা ওয়ার্ড নির্বাচন করুন!"); 
+                showAlert("অনুগ্রহ করে নাম, ভোটার আইডি অথবা ওয়ার্ড নির্বাচন করুন!"); 
                 return; 
             }
 
@@ -465,11 +487,9 @@
             try {
                 let data;
 
-                // ১. যদি নির্দিষ্ট ফিল্টারের ডেটা ক্যাশে থাকে
                 if (voterDataCache.has(cacheKey)) {
                     data = voterDataCache.get(cacheKey);
                 } 
-                // ২. অথবা যদি মাস্টার ডেটা (সব তথ্য) অলরেডি লোড করা থাকে, মেমোরি থেকেই ফিল্টার হবে (কোন নেটওয়ার্ক লেটেন্সি নেই)
                 else if (masterVoterData) {
                     data = masterVoterData.filter(v => {
                         const matchWard = (w === 'all' || v._sWard === w.toString());
@@ -478,7 +498,6 @@
                     });
                     voterDataCache.set(cacheKey, data);
                 } 
-                // ৩. অন্যথায় প্রথমবারে একবারে মাস্টার ডেটা ফেচ করে ফিল্টার করবে
                 else {
                     const allData = await fetchAllDataOnce();
                     data = allData.filter(v => {
@@ -508,14 +527,14 @@
                 }
 
                 if (filtered.length === 0) { 
-                    alert("কোনো ভোটারের তথ্য পাওয়া যায়নি!"); 
+                    showAlert("ভোটার তথ্য পাওয়া যায় নি"); 
                 } else { 
                     renderResults(filtered); 
                 }
 
             } catch (e) {
                 if (e.name !== 'AbortError') {
-                    alert("নেটওয়ার্ক সমস্যা বা তথ্য পাওয়া যায়নি!");
+                    showAlert("নেটওয়ার্ক সমস্যা বা তথ্য পাওয়া যায়নি!");
                 }
             } finally {
                 loader.classList.add('hidden');
