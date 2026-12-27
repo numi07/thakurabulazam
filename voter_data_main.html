@@ -122,6 +122,7 @@
                         <span>📲</span> <span>ইনস্টল করুন</span>
                     </button>
                     <button class="hover:text-green-300 text-xs md:text-sm px-1.5 py-1" onclick="resetAndHome()">অনুসন্ধান</button>
+                    <button class="hover:text-green-300 text-xs md:text-sm px-1.5 py-1 flex items-center gap-1 text-amber-200" onclick="openAdminModal()">⚙️ এডমিন</button>
                     <a href="index.html" class="hover:text-green-300 text-xs md:text-sm px-1.5 py-1">হোম</a>
                 </div>
             </div>
@@ -282,6 +283,52 @@
         </main>
     </div>
 
+    <!-- Admin Panel Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[999999] flex items-center justify-center p-3 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeAdminModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+            
+            <!-- Login State -->
+            <div id="adminLoginForm">
+                <div class="text-center mb-4">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-full flex items-center justify-center mx-auto mb-2 text-xl font-bold">
+                        🔐
+                    </div>
+                    <h3 class="text-base font-bold text-slate-800">এডমিন প্যানেল লগইন</h3>
+                    <p class="text-xs text-slate-500">ভোট কেন্দ্র পরিবর্তন করতে লগইন করুন</p>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold mb-1">ইউজারনেম</label>
+                        <input type="text" id="adminUser" placeholder="আইডি লিখুন" class="input-style">
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold mb-1">পাসওয়ার্ড</label>
+                        <input type="password" id="adminPass" placeholder="পাসওয়ার্ড লিখুন" class="input-style">
+                    </div>
+                    <button onclick="handleAdminLogin()" id="adminLoginBtn" class="w-full btn-search py-2.5 text-sm mt-2">
+                        লগইন করুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings State -->
+            <div id="adminSettingsForm" class="hidden">
+                <div class="text-center mb-3 border-b pb-2">
+                    <h3 class="text-base font-bold text-emerald-800">ওয়ার্ডভিত্তিক কেন্দ্র সেটিং</h3>
+                    <p class="text-[11px] text-slate-500">এখানে পরিবর্তন করলে গুগল শিটে স্থায়ীভাবে সেভ হবে</p>
+                </div>
+                <div id="wardInputsContainer" class="space-y-2 mb-4 max-h-[50vh] overflow-y-auto pr-1">
+                    <!-- Dynamic Ward Inputs 1 to 9 -->
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="logoutAdmin()" class="w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 py-2.5 rounded-xl font-bold text-xs transition">লগআউট</button>
+                    <button onclick="saveCenterSettings()" id="saveSettingsBtn" class="w-2/3 btn-search py-2.5 text-xs font-bold">সংরক্ষণ করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Fallback Modal with Direct Visual Indicator -->
     <div id="pwaModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[99999] flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl relative">
@@ -309,7 +356,7 @@
         </div>
     </div>
 
-    <!-- Custom Alert Modal (ওয়েবসাইটের নাম গোপন রেখে সুন্দর পপআপ) -->
+    <!-- Custom Alert Modal -->
     <div id="customAlertModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl relative transform transition-all scale-100">
             <div class="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-inner">
@@ -336,7 +383,7 @@
     <script>
         const BACKEND_API = "/api/voter_data";
 
-        // ================= CUSTOM ALERT (NO WEBSITE URL) =================
+        // ================= CUSTOM ALERT =================
         function showAlert(msg) {
             document.getElementById('customAlertMsg').innerText = msg;
             document.getElementById('customAlertModal').classList.remove('hidden');
@@ -383,20 +430,8 @@
             });
         }
 
-        // ================= ULTRA FAST SEARCH LOGIC =================
-        let masterVoterData = null; 
-        let isFetchingMaster = null; 
-        const voterDataCache = new Map();
-        const normalizedCache = new Map();
-        let abortController = null;
-
-        const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-        function toBN(n) { 
-            if (n === null || n === undefined || n === "") return "---"; 
-            return n.toString().replace(/\d/g, d => bnDigits[d]); 
-        }
-
-        const votingCenters = {
+        // ================= DYNAMIC VOTING CENTERS =================
+        let votingCenters = {
             1: "পাখিমারা সরকারী প্রাথমিক বিদ্যালয়",
             2: "বল্লাহাটি সরকারি প্রাথমিক বিদ্যালয়",
             3: "পাখিমারা সরকারী প্রাথমিক বিদ্যালয়",
@@ -407,6 +442,152 @@
             8: "বাগুডাঙ্গা সরকারি প্রাথমিক বিদ্যালয়",
             9: "বাগুডাঙ্গা সরকারি প্রাথমিক বিদ্যালয়"
         };
+
+        // গুগল শিট থেকে লাইভ সেটিংস ফেচ করা
+        async function fetchVotingCenters() {
+            try {
+                const res = await fetch(`${BACKEND_API}?action=get_settings`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data === 'object') {
+                        Object.keys(data).forEach(k => {
+                            if (data[k]) votingCenters[k] = data[k];
+                        });
+                    }
+                }
+            } catch (err) {
+                console.warn("Using default voting centers due to error fetching settings");
+            }
+        }
+
+        // ================= ADMIN MANAGEMENT =================
+        let activeAdminCreds = null;
+
+        function openAdminModal() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            if (!activeAdminCreds) {
+                document.getElementById('adminLoginForm').classList.remove('hidden');
+                document.getElementById('adminSettingsForm').classList.add('hidden');
+            } else {
+                populateSettingsInputs();
+                document.getElementById('adminLoginForm').classList.add('hidden');
+                document.getElementById('adminSettingsForm').classList.remove('hidden');
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        async function handleAdminLogin() {
+            const user = document.getElementById('adminUser').value.trim();
+            const pass = document.getElementById('adminPass').value.trim();
+            const btn = document.getElementById('adminLoginBtn');
+
+            if (!user || !pass) {
+                showAlert("ইউজারনেম এবং পাসওয়ার্ড দিন!");
+                return;
+            }
+
+            btn.innerText = "যাচাই করা হচ্ছে...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(BACKEND_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'admin_login', username: user, password: pass })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    activeAdminCreds = { username: user, password: pass };
+                    populateSettingsInputs();
+                    document.getElementById('adminLoginForm').classList.add('hidden');
+                    document.getElementById('adminSettingsForm').classList.remove('hidden');
+                } else {
+                    showAlert(data.message || "ভুল ইউজারনেম বা পাসওয়ার্ড!");
+                }
+            } catch (e) {
+                showAlert("লগইন করতে সমস্যা হয়েছে! ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+            } finally {
+                btn.innerText = "লগইন করুন";
+                btn.disabled = false;
+            }
+        }
+
+        function populateSettingsInputs() {
+            const container = document.getElementById('wardInputsContainer');
+            container.innerHTML = "";
+            for (let i = 1; i <= 9; i++) {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <label class="block text-slate-700 text-[11px] font-bold mb-0.5">ওয়ার্ড নং ${toBN(i)} এর ভোট কেন্দ্র:</label>
+                    <input type="text" id="centerInput_${i}" value="${votingCenters[i] || ''}" class="input-style text-xs py-2">
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        async function saveCenterSettings() {
+            if (!activeAdminCreds) return;
+            const btn = document.getElementById('saveSettingsBtn');
+            btn.innerText = "সংরক্ষণ হচ্ছে...";
+            btn.disabled = true;
+
+            const updatedCenters = {};
+            for (let i = 1; i <= 9; i++) {
+                const val = document.getElementById(`centerInput_${i}`).value.trim();
+                updatedCenters[i] = val;
+            }
+
+            try {
+                const res = await fetch(BACKEND_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'save_settings',
+                        username: activeAdminCreds.username,
+                        password: activeAdminCreds.password,
+                        centers: updatedCenters
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    votingCenters = { ...updatedCenters };
+                    showAlert("ভোট কেন্দ্রের তথ্য গুগল শিটে সফলভাবে সংরক্ষিত হয়েছে!");
+                    closeAdminModal();
+                } else {
+                    showAlert(data.message || "সংরক্ষণ করা যায়নি!");
+                }
+            } catch (e) {
+                showAlert("সংরক্ষণ ব্যর্থ হয়েছে!");
+            } finally {
+                btn.innerText = "সংরক্ষণ করুন";
+                btn.disabled = false;
+            }
+        }
+
+        function logoutAdmin() {
+            activeAdminCreds = null;
+            document.getElementById('adminUser').value = "";
+            document.getElementById('adminPass').value = "";
+            document.getElementById('adminSettingsForm').classList.add('hidden');
+            document.getElementById('adminLoginForm').classList.remove('hidden');
+        }
+
+        // ================= ULTRA FAST SEARCH LOGIC =================
+        let masterVoterData = null; 
+        let isFetchingMaster = null; 
+        const voterDataCache = new Map();
+        const normalizedCache = new Map();
+
+        const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+        function toBN(n) { 
+            if (n === null || n === undefined || n === "") return "---"; 
+            return n.toString().replace(/\d/g, d => bnDigits[d]); 
+        }
 
         function getCenter(wRaw) {
             if (!wRaw) return "নির্ধারিত হয়নি";
@@ -463,6 +644,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            fetchVotingCenters();
             fetchAllDataOnce().catch(() => {});
         });
 
