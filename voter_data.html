@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ভোটার তথ্য">
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/u/0/d/1jq1UKGgGVd7lzK9MzArFQO9O40xKYdQJ">
-    
+
     <!-- PWA Web App Manifest -->
     <link rel="manifest" href="/manifest.json">
 
@@ -16,11 +16,11 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700;900&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    
+
     <style>
         body { font-family: 'Noto Serif Bengali', sans-serif; background-color: #0f4c3a; user-select: none; margin: 0; padding: 0; }
         .main-container { background: linear-gradient(180deg, #093427 0%, #0f4c3a 40%, #166534 100%); min-height: 100vh; }
-        
+
         .glass-card { 
             background: rgba(255, 255, 255, 0.98); 
             backdrop-filter: blur(12px); 
@@ -56,7 +56,7 @@
             box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
         }
         .btn-search:active { transform: scale(0.98); }
-        
+
         .voter-card {
             background: #ffffff;
             border-radius: 16px;
@@ -222,7 +222,7 @@
                         </button>
                         <div id="resultCount" class="bg-white/95 px-3.5 py-1.5 rounded-xl font-bold text-xs md:text-sm text-green-900 shadow-sm border border-emerald-100"></div>
                     </div>
-                    
+
                     <div id="resultsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
                 </div>
             </div>
@@ -235,7 +235,7 @@
                         <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold shadow text-xs transition-all">🖨️ প্রিন্ট</button>
                         <button onclick="downloadSlip()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold shadow text-xs transition-all">📥 ডাউনলোড</button>
                     </div>
-                    
+
                     <div id="downloadableSlip" class="w-full max-w-[390px] bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
                         <div class="bg-[#064e3b] p-4 text-white">
                             <div class="flex items-center gap-3">
@@ -324,7 +324,6 @@
         // ================= DIRECT PWA INSTALL TRIGGER =================
         let installPromptEvent = null;
 
-        // Catch the native browser install prompt
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             installPromptEvent = e;
@@ -334,14 +333,12 @@
 
         async function installNow() {
             if (installPromptEvent) {
-                // Directly triggers native Android/Chrome Install Sheet
                 installPromptEvent.prompt();
                 const choiceResult = await installPromptEvent.userChoice;
                 if (choiceResult.outcome === 'accepted') {
                     installPromptEvent = null;
                 }
             } else {
-                // If sw.js is missing or browser hasn't fired yet, show helper
                 document.getElementById('pwaModal').classList.remove('hidden');
             }
         }
@@ -355,7 +352,6 @@
             }
         });
 
-        // Register Real Server-level Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -363,6 +359,8 @@
         }
 
         // ================= ULTRA FAST SEARCH LOGIC =================
+        let masterVoterData = null; // গ্লোবাল মেমোরি যেখানে সব ডেটা একবারে থাকবে
+        let isFetchingMaster = null; // ডুপ্লিকেট রিকুয়েস্ট বন্ধ করার ট্র্যাকার
         const voterDataCache = new Map();
         const normalizedCache = new Map();
         let abortController = null;
@@ -407,11 +405,44 @@
                      .replace(/[ওো]/g, '')
                      .replace(/ণ/g, 'ন')
                      .replace(/\s+/g, '');
-                     
+
             if (normalizedCache.size > 20000) normalizedCache.clear();
             normalizedCache.set(text, str);
             return str;
         }
+
+        // পুরো ইউনিয়নের ডেটা একবারে ফেচ ও প্রসেস করে মেমোরিতে সংরক্ষণ
+        async function fetchAllDataOnce() {
+            if (masterVoterData) return masterVoterData;
+            if (isFetchingMaster) return await isFetchingMaster;
+
+            isFetchingMaster = (async () => {
+                const response = await fetch(`${BACKEND_API}?ward=all&gender=all`);
+                const data = await response.json();
+
+                for (let i = 0; i < data.length; i++) {
+                    const item = data[i];
+                    item._nName = universalNormalize(item.name);
+                    item._nParent = universalNormalize(item.parent);
+                    item._nMother = universalNormalize(item.mother);
+                    item._sId = item.id ? item.id.toString() : "";
+                    item._sDob = item.dob ? item.dob.toString() : "";
+                    
+                    // ওয়ার্ড সংখ্যায় কনভার্ট করে দ্রুত ফিল্টারিং নিশ্চিত করা
+                    const wClean = item.ward ? item.ward.toString().replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g, '') : "";
+                    item._sWard = wClean;
+                }
+                masterVoterData = data;
+                return masterVoterData;
+            })();
+
+            return await isFetchingMaster;
+        }
+
+        // পেজ লোড হতেই ব্যাকগ্রাউন্ডে প্রিফেচ
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchAllDataOnce().catch(() => {});
+        });
 
         async function searchVoter() {
             const rawQuery = document.getElementById('searchInput').value.trim();
@@ -429,35 +460,38 @@
             loader.classList.remove('hidden');
             btnText.innerText = "খোঁজা হচ্ছে...";
 
-            if (abortController) abortController.abort();
-            abortController = new AbortController();
-
             const cacheKey = `ward_${w}_gender_${g}`;
 
             try {
                 let data;
+
+                // ১. যদি নির্দিষ্ট ফিল্টারের ডেটা ক্যাশে থাকে
                 if (voterDataCache.has(cacheKey)) {
                     data = voterDataCache.get(cacheKey);
-                } else {
-                    const response = await fetch(`${BACKEND_API}?ward=${w}&gender=${g}`, {
-                        signal: abortController.signal
+                } 
+                // ২. অথবা যদি মাস্টার ডেটা (সব তথ্য) অলরেডি লোড করা থাকে, মেমোরি থেকেই ফিল্টার হবে (কোন নেটওয়ার্ক লেটেন্সি নেই)
+                else if (masterVoterData) {
+                    data = masterVoterData.filter(v => {
+                        const matchWard = (w === 'all' || v._sWard === w.toString());
+                        const matchGender = (g === 'all' || v.gender === g);
+                        return matchWard && matchGender;
                     });
-                    data = await response.json();
-
-                    for (let i = 0; i < data.length; i++) {
-                        const item = data[i];
-                        item._nName = universalNormalize(item.name);
-                        item._nParent = universalNormalize(item.parent);
-                        item._nMother = universalNormalize(item.mother);
-                        item._sId = item.id ? item.id.toString() : "";
-                        item._sDob = item.dob ? item.dob.toString() : "";
-                    }
+                    voterDataCache.set(cacheKey, data);
+                } 
+                // ৩. অন্যথায় প্রথমবারে একবারে মাস্টার ডেটা ফেচ করে ফিল্টার করবে
+                else {
+                    const allData = await fetchAllDataOnce();
+                    data = allData.filter(v => {
+                        const matchWard = (w === 'all' || v._sWard === w.toString());
+                        const matchGender = (g === 'all' || v.gender === g);
+                        return matchWard && matchGender;
+                    });
                     voterDataCache.set(cacheKey, data);
                 }
-                
+
                 const searchKey = universalNormalize(rawQuery);
                 const filtered = [];
-                
+
                 for (let i = 0; i < data.length; i++) {
                     const v = data[i];
                     const matchText = !rawQuery || (
@@ -493,7 +527,7 @@
             const list = document.getElementById('resultsList');
             list.innerHTML = "";
             document.getElementById('resultCount').innerHTML = `মোট ফলাফল: <b class="text-green-700">${toBN(data.length)} জন</b>`;
-            
+
             const limit = Math.min(data.length, 60); 
             const fragment = document.createDocumentFragment();
 
